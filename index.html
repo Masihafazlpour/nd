@@ -1089,6 +1089,25 @@
     function getTeacher(id) { return state.faculty.find(f => Number(f.id) === Number(id)) || { name: "تعیین نشده", spec: "-" }; }
     function getFinalPrice(p, d) { return Math.round(p * (1 - (d || 0) / 100)); }
 
+    function applySiteSettings() {
+      const s = state.settings || DEFAULT_DB.settings;
+      if (s.accent) {
+        document.documentElement.style.setProperty("--theme-accent", s.accent);
+        document.documentElement.style.setProperty("--theme-accent-hover", s.accent);
+      }
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el && val != null) el.textContent = val; };
+      setTxt("header-brand-name", s.name);
+      setTxt("header-brand-tagline", s.tagline);
+      setTxt("site-top-announcement", s.announcement);
+      setTxt("site-top-phone", s.phone);
+      setTxt("hero-title-text", s.heroTitle);
+      setTxt("hero-subtitle-text", s.heroSub);
+      setTxt("footer-brand-name", s.name);
+      setTxt("footer-phone", s.phone);
+      setTxt("footer-copy-name", s.name);
+      document.title = `${s.name} | سامانه جامع LMS و فروشگاه کتاب`;
+    }
+
     function showToast(msg, type = "success") {
       const box = document.getElementById("toast-container");
       const el = document.createElement("div");
@@ -1404,6 +1423,292 @@
               <button onclick="showToast('شماره تماس فروشنده پس از هماهنگی پشتیبانی نمایش داده می‌شود.', 'info')" class="px-3.5 py-1.5 rounded-lg border border-brand-600 accent-text text-xs font-bold hover:bg-brand-50">درخواست خرید</button>
             </div>
           </div>`;
+          }).join("");
+
+      // Faculty Grid
+      const facultyGrid = document.getElementById("faculty-grid");
+      if (facultyGrid) {
+        facultyGrid.innerHTML = state.faculty.map(f => `
+          <div class="card-ui p-5 text-center flex flex-col items-center">
+            <div class="w-16 h-16 rounded-2xl bg-navy-900 text-amber-400 flex items-center justify-center text-xl font-black mb-3 border border-slate-700">${(f.name || "ا").trim().slice(0, 1)}</div>
+            <h4 class="font-black text-navy-900 text-sm">${f.name}</h4>
+            <div class="accent-text text-xs font-bold mt-1">${f.spec}</div>
+            <div class="text-[11px] text-slate-500 mt-1">${f.degree}</div>
+            <p class="text-xs text-slate-600 mt-3 leading-6">${f.bio}</p>
+          </div>`).join("");
+      }
+    }
+
+    function openDetail(type, id) {
+      const body = document.getElementById("detail-modal-body");
+      if (type === "course") {
+        const c = state.courses.find(x => x.id === id);
+        if (!c) return;
+        const t = getTeacher(c.teacherId);
+        const fp = getFinalPrice(c.price, c.discount);
+        body.innerHTML = `
+          <div class="bg-navy-900 text-white p-5 border-b-4 border-brand-600 flex items-center justify-between">
+            <div>
+              <span class="text-[11px] font-mono text-sky-400">${c.code} • ${c.grade}</span>
+              <h3 class="font-black text-base mt-0.5">${c.title}</h3>
+            </div>
+            <button onclick="document.getElementById('detail-modal').classList.add('hidden')" class="w-8 h-8 rounded-lg hover:bg-navy-800">✕</button>
+          </div>
+          <div class="p-6 space-y-4 text-sm">
+            <p class="text-slate-600 leading-7 text-xs">${c.desc}</p>
+            <div class="grid grid-cols-2 gap-3 text-xs bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+              <div>استاد: <strong class="text-navy-900">${t.name}</strong></div>
+              <div>مدت: <strong class="text-navy-900">${c.duration}</strong></div>
+            </div>
+            <div>
+              <div class="text-xs font-black text-navy-900 mb-2">سرفصل‌های دوره:</div>
+              <ul class="space-y-1.5 text-xs text-slate-600">
+                ${(c.lessons || []).map(l => `<li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full accent-bg"></span>${l}</li>`).join("")}
+              </ul>
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t border-slate-200">
+              <div class="text-base font-black text-navy-900">${formatPrice(fp)}</div>
+              <button onclick="addToCart('course', ${c.id}); document.getElementById('detail-modal').classList.add('hidden');" class="accent-bg text-white px-5 py-2.5 rounded-xl text-xs font-bold">+ افزودن به سبد خرید</button>
+            </div>
+          </div>`;
+        document.getElementById("detail-modal").classList.remove("hidden");
+      }
+    }
+
+    function openSellBookModalFromStore() {
+      if (!state.session) {
+        showToast("برای ثبت آگهی فروش کتاب ابتدا وارد حساب کاربری خود شوید.", "info");
+        return openAuthModal();
+      }
+      if (state.session.role === "admin") {
+        switchView("admin");
+        switchAdminTab("market");
+        return;
+      }
+      switchView("student");
+      switchStudentTab("listings");
+    }
+
+    // ---------- Cart, Coupons & Shaparak Payment ----------
+    function toggleCartDrawer(open) {
+      const dr = document.getElementById("cart-drawer");
+      dr.classList.toggle("hidden", !open);
+      if (open) updateCartUI();
+    }
+
+    function addToCart(type, id) {
+      const exists = state.cart.some(i => i.type === type && i.id === id);
+      if (exists) return showToast("این مورد قبلاً در سبد خرید شما اضافه شده است.", "info");
+      if (type === "course") {
+        const c = state.courses.find(x => x.id === id);
+        if (!c) return;
+        state.cart.push({ type: "course", id: c.id, title: c.title, price: getFinalPrice(c.price, c.discount) });
+      } else {
+        const b = state.books.find(x => x.id === id);
+        if (!b || b.stock <= 0) return showToast("موجودی این کتاب به اتمام رسیده است.", "error");
+        state.cart.push({ type: "book", id: b.id, title: b.title, price: b.price });
+      }
+      saveAll(); updateCartUI();
+      showToast("به سبد خرید اضافه شد.");
+    }
+
+    function removeFromCart(idx) {
+      state.cart.splice(idx, 1);
+      saveAll(); updateCartUI();
+    }
+
+    function calcCartTotals() {
+      const subtotal = state.cart.reduce((s, i) => s + i.price, 0);
+      let discount = 0;
+      if (activeCoupon) {
+        const eligible = state.cart
+          .filter(i => activeCoupon.scope === "all" || (activeCoupon.scope === "books" && i.type === "book") || (activeCoupon.scope === "courses" && i.type === "course"))
+          .reduce((s, i) => s + i.price, 0);
+        if (activeCoupon.type === "percent") discount = Math.round(eligible * (activeCoupon.value / 100));
+        else discount = Math.min(eligible, activeCoupon.value);
+      }
+      return { subtotal, discount, total: Math.max(0, subtotal - discount) };
+    }
+
+    function updateCartUI() {
+      document.getElementById("cart-badge").textContent = state.cart.length.toLocaleString("fa-IR");
+      const box = document.getElementById("cart-items-box");
+      if (state.cart.length === 0) {
+        box.innerHTML = `<div class="text-center py-12 text-xs text-slate-400 font-bold">سبد خرید شما خالی است.</div>`;
+      } else {
+        box.innerHTML = state.cart.map((item, idx) => `
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <span class="px-1.5 py-0.5 rounded bg-brand-50 accent-text text-[10px] font-bold">${item.type === "course" ? "دوره" : "کتاب"}</span>
+              <div class="text-xs font-black text-navy-900 mt-1 truncate">${item.title}</div>
+              <div class="text-xs font-bold text-slate-600 mt-0.5">${formatPrice(item.price)}</div>
+            </div>
+            <button onclick="removeFromCart(${idx})" class="text-rose-600 hover:bg-rose-50 px-2 py-1 rounded-lg text-xs font-bold shrink-0">حذف</button>
+          </div>`).join("");
+      }
+      const { subtotal, discount, total } = calcCartTotals();
+      document.getElementById("cart-subtotal").textContent = formatPrice(subtotal);
+      const dRow = document.getElementById("cart-discount-row");
+      if (discount > 0) {
+        dRow.classList.remove("hidden");
+        document.getElementById("cart-discount-val").textContent = "- " + formatPrice(discount);
+      } else {
+        dRow.classList.add("hidden");
+      }
+      document.getElementById("cart-total").textContent = formatPrice(total);
+      document.getElementById("cart-pay-btn").disabled = state.cart.length === 0;
+    }
+
+    function applyCartCoupon() {
+      const code = (document.getElementById("cart-coupon-input").value || "").trim().toUpperCase();
+      const msgEl = document.getElementById("cart-coupon-msg");
+      const found = state.discounts.find(d => d.code === code && d.active && d.used < d.limit);
+      if (!found) {
+        activeCoupon = null;
+        msgEl.className = "text-xs font-bold text-rose-600";
+        msgEl.textContent = "کد تخفیف نامعتبر یا منقضی است.";
+        msgEl.classList.remove("hidden");
+        updateCartUI();
+        return;
+      }
+      activeCoupon = found;
+      msgEl.className = "text-xs font-bold text-emerald-700";
+      msgEl.textContent = `کد تخفیف ${found.code} با موفقیت اعمال شد.`;
+      msgEl.classList.remove("hidden");
+      updateCartUI();
+    }
+
+    function openPaymentModal() {
+      if (state.cart.length === 0) return;
+      const { total } = calcCartTotals();
+      document.getElementById("pay-amount").textContent = formatPrice(total);
+      document.getElementById("pay-form").classList.remove("hidden");
+      document.getElementById("pay-success").classList.add("hidden");
+      document.getElementById("otp-hint").classList.add("hidden");
+      document.getElementById("otp-input").value = "";
+      document.getElementById("payment-modal").classList.remove("hidden");
+    }
+
+    function closePaymentModal() {
+      document.getElementById("payment-modal").classList.add("hidden");
+      if (otpTimer) { clearInterval(otpTimer); otpTimer = null; }
+    }
+
+    function sendOTP() {
+      const otp = String(Math.floor(100000 + Math.random() * 900000));
+      const hint = document.getElementById("otp-hint");
+      hint.textContent = `رمز پویای شبیه‌سازی‌شده شما: ${otp}`;
+      hint.classList.remove("hidden");
+      document.getElementById("otp-input").value = otp;
+      const btn = document.getElementById("otp-btn");
+      let left = 60;
+      btn.disabled = true;
+      if (otpTimer) clearInterval(otpTimer);
+      otpTimer = setInterval(() => {
+        left--;
+        btn.textContent = `ارسال مجدد (${left})`;
+        if (left <= 0) {
+          clearInterval(otpTimer);
+          btn.disabled = false;
+          btn.textContent = "دریافت رمز پویا";
+        }
+      }, 1000);
+    }
+
+    function completePayment(e) {
+      e.preventDefault();
+      const { total } = calcCartTotals();
+      const tracking = "CH-" + Math.floor(100000 + Math.random() * 900000);
+      const itemTitles = state.cart.map(i => i.title);
+
+      state.cart.forEach(item => {
+        if (item.type === "course" && !state.purchasedCourses.includes(item.id)) {
+          state.purchasedCourses.push(item.id);
+        }
+        if (item.type === "book") {
+          if (!state.purchasedBooks.includes(item.id)) state.purchasedBooks.push(item.id);
+          const bk = state.books.find(b => b.id === item.id);
+          if (bk && bk.stock > 0) bk.stock--;
+        }
+      });
+
+      if (activeCoupon) {
+        const dc = state.discounts.find(d => d.id === activeCoupon.id);
+        if (dc) dc.used++;
+        activeCoupon = null;
+      }
+
+      state.orders.unshift({
+        tracking,
+        buyer: state.session?.name || "دانش‌آموز مهمان",
+        date: "۱۴۰۵/۰۹/۲۸",
+        items: itemTitles,
+        amount: total,
+        status: "در حال پردازش"
+      });
+
+      state.cart = [];
+      saveAll(); updateCartUI(); renderStorefront();
+      toggleCartDrawer(false);
+      document.getElementById("pay-tracking").textContent = tracking;
+      document.getElementById("pay-form").classList.add("hidden");
+      document.getElementById("pay-success").classList.remove("hidden");
+    }
+
+    // ---------- Student Panel ----------
+    function switchStudentTab(tab) {
+      ["courses", "orders", "listings"].forEach(t => {
+        document.getElementById(`st-tab-${t}`).classList.toggle("hidden", t !== tab);
+      });
+      document.querySelectorAll(".st-tab-btn").forEach(b => {
+        const active = b.dataset.stTab === tab;
+        b.className = `st-tab-btn px-4 py-2 rounded-xl text-xs font-bold border transition ${active ? "accent-bg text-white border-transparent" : "bg-white text-slate-700 border-slate-300 hover:bg-slate-50"}`;
+      });
+    }
+
+    function renderStudentPanel() {
+      const nameEl = document.getElementById("student-name-label");
+      const metaEl = document.getElementById("student-meta-label");
+      if (state.session) {
+        nameEl.textContent = state.session.name;
+        metaEl.textContent = `کد کاربری: ${state.session.username}`;
+      }
+
+      const myCourses = state.courses.filter(c => state.purchasedCourses.includes(c.id));
+      let totalLessons = 0, doneLessons = 0;
+
+      document.getElementById("st-tab-courses").innerHTML = myCourses.length === 0
+        ? `<div class="card-ui p-8 text-center text-sm text-slate-500 font-bold">هنوز در هیچ دوره‌ای ثبت‌نام نکرده‌اید.</div>`
+        : myCourses.map(c => {
+            const teacher = getTeacher(c.teacherId);
+            const lessons = c.lessons || ["جلسه اول: مقدمات", "جلسه دوم: مباحث اصلی"];
+            const doneArr = state.completedLessons[c.id] || [];
+            totalLessons += lessons.length;
+            doneLessons += doneArr.length;
+            const pct = lessons.length ? Math.round((doneArr.length / lessons.length) * 100) : 0;
+            return `
+              <div class="card-ui p-5 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                  <div>
+                    <span class="text-[11px] font-mono accent-text font-bold">${c.code}</span>
+                    <h4 class="font-black text-navy-900 text-base">${c.title}</h4>
+                    <div class="text-xs text-slate-500 mt-0.5">استاد دوره: <strong class="text-navy-900">${teacher.name}</strong></div>
+                  </div>
+                  <div class="text-left">
+                    <span class="text-xs font-black accent-text">${pct}٪ تکمیل شده</span>
+                  </div>
+                </div>
+                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full accent-bg rounded-full transition-all" style="width:${pct}%"></div>
+                </div>
+                <div class="grid sm:grid-cols-2 gap-2">
+                  ${lessons.map((l, idx) => `
+                    <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer hover:bg-slate-100 text-xs font-bold text-slate-700">
+                      <input type="checkbox" ${doneArr.includes(idx) ? "checked" : ""} onchange="toggleLesson(${c.id}, ${idx})" class="w-4 h-4 accent-sky-600 rounded" />
+                      <span class="${doneArr.includes(idx) ? "line-through text-slate-400" : ""}">${l}</span>
+                    </label>`).join("")}
+                </div>
+              </div>`;
           }).join("");
 
       const avgPct = totalLessons ? Math.round((doneLessons / totalLessons) * 100) : 0;
