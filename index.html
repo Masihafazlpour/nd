@@ -1585,9 +1585,26 @@
           </td>
         </tr>`;
       }).join("");
+
+      // Student Book Listings Moderation
+      document.getElementById("ad-market-body").innerHTML = state.listings.map(l => {
+        const stBadge = l.status === "approved"
+          ? `<span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[11px] font-bold">تایید شده</span>`
+          : l.status === "rejected"
+            ? `<span class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 text-[11px] font-bold">رد شده</span>`
+            : `<span class="px-2 py-0.5 rounded bg-amber-50 text-amber-700 text-[11px] font-bold">در انتظار بررسی</span>`;
+        return `
+        <tr>
+          <td class="p-3 font-bold text-navy-900">${l.title}</td>
+          <td class="p-3 text-xs">${l.seller}</td>
+          <td class="p-3 text-xs font-bold">${formatPrice(l.price)}</td>
+          <td class="p-3">${stBadge}</td>
+          <td class="p-3 flex gap-1.5">
+            <button onclick="setListingStatus(${l.id}, 'approved')" class="px-2.5 py-1 rounded bg-emerald-600 text-white text-[11px] font-bold">تایید</button>
             <button onclick="setListingStatus(${l.id}, 'rejected')" class="px-2.5 py-1 rounded bg-rose-600 text-white text-[11px] font-bold">رد</button>
           </td>
-        </tr>`).join("");
+        </tr>`;
+      }).join("");
 
       // Discounts
       document.getElementById("ad-discounts-body").innerHTML = state.discounts.map(d => `
