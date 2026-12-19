@@ -3,89 +3,44 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>سامانه جامع آموزشی — نسخه ۶</title>
+<title>سامانه جامع آموزشی — نسخه ۷</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-/* ============================================================
-   THEME — آبی روشن (Light Blue)
-   ============================================================ */
 :root{
-  --blue-900:#0c2d48;
-  --blue-800:#10436b;
-  --blue-700:#1565a0;
-  --blue-600:#1e88d8;
-  --blue-500:#38a0ee;
-  --blue-400:#6bbcf7;
-  --blue-200:#c7e4fb;
-  --blue-100:#e2f1fd;
-  --blue-50:#f1f8fe;
-  --cyan-500:#06b6d4;
-  --cyan-50:#ecfeff;
-  --bg:#f3f8fc;
-  --surface:#ffffff;
-  --surface-2:#f6fafe;
-  --surface-3:#e8f1fa;
-  --text:#0b1b2b;
-  --text-2:#334e68;
-  --muted:#627d98;
-  --border:#dbe7f0;
-  --border-2:#bccfdf;
-  --primary:var(--blue-600);
-  --primary-dark:var(--blue-800);
-  --primary-soft:var(--blue-50);
-  --primary-border:var(--blue-200);
-  --gold:#c9931a;
-  --gold-soft:#fef7e6;
-  --danger:#d64545;
-  --danger-soft:#fef2f2;
-  --danger-border:#fecaca;
-  --warn:#b0730a;
-  --warn-soft:#fffbeb;
-  --success:#16875a;
-  --success-soft:#e8f8f0;
+  --blue-900:#0c2d48;--blue-800:#10436b;--blue-700:#1565a0;--blue-600:#1e88d8;
+  --blue-500:#38a0ee;--blue-400:#6bbcf7;--blue-200:#c7e4fb;--blue-100:#e2f1fd;--blue-50:#f1f8fe;
+  --cyan-500:#06b6d4;--cyan-50:#ecfeff;
+  --bg:#f3f8fc;--surface:#ffffff;--surface-2:#f6fafe;--surface-3:#e8f1fa;
+  --text:#0b1b2b;--text-2:#334e68;--muted:#627d98;
+  --border:#dbe7f0;--border-2:#bccfdf;
+  --primary:var(--blue-600);--primary-dark:var(--blue-800);
+  --primary-soft:var(--blue-50);--primary-border:var(--blue-200);
+  --gold:#c9931a;--gold-soft:#fef7e6;
+  --danger:#d64545;--danger-soft:#fef2f2;--danger-border:#fecaca;
+  --warn:#b0730a;--warn-soft:#fffbeb;
+  --success:#16875a;--success-soft:#e8f8f0;
   --radius-xs:8px;--radius-sm:11px;--radius:16px;--radius-lg:22px;
-  --shadow-xs:0 1px 2px rgba(12,45,72,.04);
-  --shadow-sm:0 2px 8px rgba(12,45,72,.06);
-  --shadow:0 8px 24px rgba(12,45,72,.08);
-  --shadow-md:0 16px 40px rgba(12,45,72,.11);
+  --shadow-xs:0 1px 2px rgba(12,45,72,.04);--shadow-sm:0 2px 8px rgba(12,45,72,.06);
+  --shadow:0 8px 24px rgba(12,45,72,.08);--shadow-md:0 16px 40px rgba(12,45,72,.11);
   --shadow-lg:0 24px 60px rgba(12,45,72,.15);
   --transition:.2s cubic-bezier(.4,0,.2,1);
 }
 [data-theme="dark"]{
-  --bg:#08121d;
-  --surface:#0e1c2c;
-  --surface-2:#132638;
-  --surface-3:#1a3046;
-  --text:#eaf2f9;
-  --text-2:#c3d5e5;
-  --muted:#8aa5be;
-  --border:#1c3147;
-  --border-2:#284560;
-  --primary:#38a0ee;
-  --primary-dark:#1565a0;
-  --primary-soft:#0c2540;
-  --primary-border:#1a4366;
-  --gold:#e3b644;
-  --gold-soft:#2a210f;
-  --danger:#f87171;
-  --danger-soft:#2a1416;
-  --danger-border:#5c2428;
-  --warn:#fbbf24;
-  --warn-soft:#2a2310;
-  --success:#34d399;
-  --success-soft:#0c2a20;
+  --bg:#08121d;--surface:#0e1c2c;--surface-2:#132638;--surface-3:#1a3046;
+  --text:#eaf2f9;--text-2:#c3d5e5;--muted:#8aa5be;
+  --border:#1c3147;--border-2:#284560;
+  --primary:#38a0ee;--primary-dark:#1565a0;
+  --primary-soft:#0c2540;--primary-border:#1a4366;
+  --gold:#e3b644;--gold-soft:#2a210f;
+  --danger:#f87171;--danger-soft:#2a1416;--danger-border:#5c2428;
+  --warn:#fbbf24;--warn-soft:#2a2310;
+  --success:#34d399;--success-soft:#0c2a20;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{
-  font-family:'Vazirmatn',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
-  background:var(--bg);color:var(--text);
-  line-height:1.7;font-size:14px;overflow-x:hidden;
-  transition:background var(--transition),color var(--transition);
-  -webkit-font-smoothing:antialiased;
-}
+body{font-family:'Vazirmatn',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);line-height:1.7;font-size:14px;overflow-x:hidden;transition:background var(--transition),color var(--transition);-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font-family:inherit}
 img{max-width:100%;display:block}
 a{color:inherit;text-decoration:none}
@@ -96,69 +51,32 @@ a{color:inherit;text-decoration:none}
 ::-webkit-scrollbar-track{background:var(--surface-2)}
 ::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:10px}
 
-/* ============ TOPBAR ============ */
-.topbar{
-  background:linear-gradient(90deg,var(--blue-900),var(--blue-700));
-  color:#dcecf9;font-size:12px;
-  position:sticky;top:0;z-index:60;
-}
+.topbar{background:linear-gradient(90deg,var(--blue-900),var(--blue-700));color:#dcecf9;font-size:12px;position:sticky;top:0;z-index:60}
 .topbar-inner{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;flex-wrap:wrap}
 .topbar-info{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
 .topbar-dot{color:#7dd3fc;font-weight:800;animation:pulse 2s infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
 .topbar-actions{display:flex;align-items:center;gap:10px}
-.theme-toggle{
-  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);
-  color:#e8f4ff;width:32px;height:32px;border-radius:8px;
-  cursor:pointer;display:flex;align-items:center;justify-content:center;
-  font-size:15px;transition:all var(--transition);
-}
+.theme-toggle{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#e8f4ff;width:32px;height:32px;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;transition:all var(--transition)}
 .theme-toggle:hover{background:rgba(255,255,255,.24);transform:rotate(15deg)}
 
-/* ============ HEADER ============ */
-.site-header{
-  position:sticky;top:38px;z-index:55;
-  background:var(--surface);border-bottom:1px solid var(--border);
-  box-shadow:var(--shadow-sm);
-}
+.site-header{position:sticky;top:38px;z-index:55;background:var(--surface);border-bottom:1px solid var(--border);box-shadow:var(--shadow-sm)}
 .header-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 0;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:12px;cursor:pointer}
-.brand-mark{
-  width:46px;height:46px;border-radius:12px;
-  background:linear-gradient(135deg,var(--blue-700),var(--blue-500));
-  color:#fff;font-weight:900;font-size:21px;
-  display:flex;align-items:center;justify-content:center;
-  box-shadow:0 6px 16px rgba(21,101,160,.3);
-  position:relative;overflow:hidden;flex-shrink:0;
-}
-.brand-mark::after{
-  content:'';position:absolute;top:-8px;right:-8px;width:18px;height:18px;
-  background:var(--cyan-500);border-radius:50%;opacity:.85;
-}
+.brand-mark{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,var(--blue-700),var(--blue-500));color:#fff;font-weight:900;font-size:21px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(21,101,160,.3);position:relative;overflow:hidden;flex-shrink:0}
+.brand-mark::after{content:'';position:absolute;top:-8px;right:-8px;width:18px;height:18px;background:var(--cyan-500);border-radius:50%;opacity:.85}
 .brand-title{font-size:17px;font-weight:900;line-height:1.25;letter-spacing:-.4px}
 .brand-sub{font-size:11px;color:var(--muted);font-weight:500;margin-top:2px}
 .header-auth{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 
-/* ============ NAV ============ */
 .nav-bar{background:var(--surface-2);border-top:1px solid var(--border);position:sticky;top:108px;z-index:54}
 nav.main-nav{display:flex;align-items:center;gap:2px;padding:6px 0;overflow-x:auto;scrollbar-width:none}
 nav.main-nav::-webkit-scrollbar{display:none}
-.nav-tab{
-  border:1px solid transparent;background:transparent;color:var(--text-2);
-  padding:9px 15px;border-radius:9px;font-size:13px;font-weight:700;
-  cursor:pointer;white-space:nowrap;transition:all var(--transition);
-}
+.nav-tab{border:1px solid transparent;background:transparent;color:var(--text-2);padding:9px 15px;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;transition:all var(--transition)}
 .nav-tab:hover{background:var(--surface-3);color:var(--primary)}
 .nav-tab.active{background:var(--primary);color:#fff;box-shadow:0 4px 12px rgba(30,136,216,.28)}
 
-/* ============ BUTTONS ============ */
-.btn{
-  display:inline-flex;align-items:center;justify-content:center;gap:6px;
-  padding:9px 16px;border-radius:10px;
-  border:1px solid var(--border-2);background:var(--surface);color:var(--text);
-  font-size:12.5px;font-weight:700;cursor:pointer;transition:all var(--transition);
-  white-space:nowrap;user-select:none;
-}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 16px;border-radius:10px;border:1px solid var(--border-2);background:var(--surface);color:var(--text);font-size:12.5px;font-weight:700;cursor:pointer;transition:all var(--transition);white-space:nowrap;user-select:none}
 .btn:hover{background:var(--surface-2);transform:translateY(-1px);box-shadow:var(--shadow-sm)}
 .btn:active{transform:translateY(0)}
 .btn-sm{padding:6px 11px;font-size:11.5px}
@@ -178,30 +96,11 @@ nav.main-nav::-webkit-scrollbar{display:none}
 .btn-ghost:hover{background:var(--surface-2)}
 .cart-count{background:var(--gold);color:#3d2f00;font-size:10.5px;font-weight:800;padding:0 6px;border-radius:999px;min-width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center}
 
-/* ============ HERO ============ */
-.hero{
-  margin:22px 0;position:relative;overflow:hidden;
-  background:linear-gradient(135deg,var(--blue-900) 0%,var(--blue-700) 55%,var(--blue-500) 100%);
-  color:#fff;border-radius:var(--radius-lg);padding:38px 32px;
-  display:grid;grid-template-columns:1.5fr 1fr;gap:32px;align-items:center;
-  box-shadow:var(--shadow-lg);
-}
-.hero::before{
-  content:'';position:absolute;top:-80px;left:-80px;width:340px;height:340px;
-  background:radial-gradient(circle,rgba(56,160,238,.35),transparent 70%);
-  border-radius:50%;
-}
-.hero::after{
-  content:'';position:absolute;bottom:-100px;right:-60px;width:280px;height:280px;
-  background:radial-gradient(circle,rgba(6,182,212,.25),transparent 70%);
-  border-radius:50%;
-}
+.hero{margin:22px 0;position:relative;overflow:hidden;background:linear-gradient(135deg,var(--blue-900) 0%,var(--blue-700) 55%,var(--blue-500) 100%);color:#fff;border-radius:var(--radius-lg);padding:38px 32px;display:grid;grid-template-columns:1.5fr 1fr;gap:32px;align-items:center;box-shadow:var(--shadow-lg)}
+.hero::before{content:'';position:absolute;top:-80px;left:-80px;width:340px;height:340px;background:radial-gradient(circle,rgba(56,160,238,.35),transparent 70%);border-radius:50%}
+.hero::after{content:'';position:absolute;bottom:-100px;right:-60px;width:280px;height:280px;background:radial-gradient(circle,rgba(6,182,212,.25),transparent 70%);border-radius:50%}
 .hero-content{position:relative;z-index:1}
-.hero-seal{
-  display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;
-  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);
-  color:#bae6fd;padding:5px 12px;border-radius:999px;margin-bottom:14px;
-}
+.hero-seal{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);color:#bae6fd;padding:5px 12px;border-radius:999px;margin-bottom:14px}
 .hero h1{font-size:clamp(22px,2.8vw,32px);font-weight:900;margin-bottom:10px;line-height:1.35;letter-spacing:-.5px}
 .hero p{font-size:14px;color:#cde6f7;margin-bottom:22px;max-width:600px}
 .hero-actions{display:flex;gap:10px;flex-wrap:wrap}
@@ -210,12 +109,7 @@ nav.main-nav::-webkit-scrollbar{display:none}
 .hero-stat strong{display:block;font-size:26px;font-weight:900;color:#7dd3fc;line-height:1.15}
 .hero-stat span{font-size:11.5px;color:#b4d2e8;font-weight:600}
 
-/* ============ SECTIONS ============ */
-.section-head{
-  display:flex;align-items:center;justify-content:space-between;gap:12px;
-  flex-wrap:wrap;margin:32px 0 16px;padding-bottom:10px;
-  border-bottom:2px solid var(--border);position:relative;
-}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:32px 0 16px;padding-bottom:10px;border-bottom:2px solid var(--border);position:relative}
 .section-head::after{content:'';position:absolute;bottom:-2px;right:0;width:64px;height:2px;background:var(--cyan-500)}
 .section-title{font-size:20px;font-weight:900;letter-spacing:-.3px}
 .section-sub{font-size:12.5px;color:var(--muted);margin-top:3px}
@@ -223,12 +117,7 @@ nav.main-nav::-webkit-scrollbar{display:none}
 .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
 
-/* ============ CARDS ============ */
-.card{
-  background:var(--surface);border:1px solid var(--border);
-  border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;
-  box-shadow:var(--shadow-xs);transition:all var(--transition);
-}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--shadow-xs);transition:all var(--transition)}
 .card:hover{box-shadow:var(--shadow-md);transform:translateY(-4px);border-color:var(--primary-border)}
 .card-cover{position:relative;aspect-ratio:16/10;background:var(--surface-3);overflow:hidden}
 .card-cover img{width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
@@ -254,7 +143,6 @@ nav.main-nav::-webkit-scrollbar{display:none}
 .price-now{font-size:17px;font-weight:900;color:var(--primary)}
 .coupon-hint{font-size:11px;color:var(--warn);background:var(--warn-soft);border:1px dashed var(--warn);padding:7px 10px;border-radius:8px;font-weight:600}
 
-/* ============ PANELS ============ */
 .panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:16px;box-shadow:var(--shadow-xs)}
 .panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-bottom:14px;margin-bottom:16px;border-bottom:1px solid var(--border)}
 .panel h3{font-size:15px;font-weight:800}
@@ -263,7 +151,6 @@ nav.main-nav::-webkit-scrollbar{display:none}
 .sub-tab:hover{background:var(--surface-2)}
 .sub-tab.active{background:var(--primary);color:#fff;border-color:var(--primary)}
 
-/* ============ FORMS ============ */
 .filter-bar{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:10px;margin-bottom:16px;box-shadow:var(--shadow-xs)}
 .input,select.input,textarea.input{width:100%;border:1px solid var(--border-2);background:var(--surface);color:var(--text);padding:10px 13px;border-radius:10px;font-size:13px;outline:none;transition:all var(--transition)}
 .input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(30,136,216,.14)}
@@ -274,52 +161,28 @@ nav.main-nav::-webkit-scrollbar{display:none}
 .date-input{position:relative}
 .date-input .input{padding-left:38px;cursor:pointer}
 .date-input .cal-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none;font-size:15px}
-.time-input{position:relative}
-.time-input .input{padding-left:38px;cursor:pointer}
-.time-input .clock-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none;font-size:15px}
 
-/* ============ TABLE ============ */
 .table-wrap{width:100%;overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface)}
 table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:680px}
 th,td{padding:11px 14px;border-bottom:1px solid var(--border);text-align:right;vertical-align:middle}
 th{background:var(--surface-2);font-weight:800;font-size:11.5px}
 tr:hover td{background:var(--surface-2)}
 
-/* ============ CUSTOM VIDEO PLAYER ============ */
 .vplayer{position:relative;background:#000;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-md)}
 .vplayer video{width:100%;display:block;aspect-ratio:16/9;background:#000}
-.vplayer-controls{
-  position:absolute;bottom:0;left:0;right:0;
-  background:linear-gradient(transparent,rgba(0,0,0,.85));
-  padding:24px 14px 12px;display:flex;flex-direction:column;gap:6px;
-  opacity:0;transition:opacity .25s ease;
-}
+.vplayer-controls{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,.85));padding:24px 14px 12px;display:flex;flex-direction:column;gap:6px;opacity:0;transition:opacity .25s ease}
 .vplayer:hover .vplayer-controls,.vplayer.show-controls .vplayer-controls{opacity:1}
-.vplayer-progress{
-  width:100%;height:5px;background:rgba(255,255,255,.25);
-  border-radius:999px;cursor:pointer;position:relative;overflow:hidden;
-}
-.vplayer-progress-fill{
-  height:100%;background:var(--blue-500);border-radius:999px;
-  width:0;transition:width .1s linear;
-}
+.vplayer-progress{width:100%;height:5px;background:rgba(255,255,255,.25);border-radius:999px;cursor:pointer;position:relative;overflow:hidden}
+.vplayer-progress-fill{height:100%;background:var(--blue-500);border-radius:999px;width:0;transition:width .1s linear}
 .vplayer-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.vplayer-btn{
-  background:transparent;border:0;color:#fff;cursor:pointer;
-  font-size:16px;padding:4px 6px;border-radius:6px;transition:background .15s;
-  display:flex;align-items:center;justify-content:center;
-}
+.vplayer-btn{background:transparent;border:0;color:#fff;cursor:pointer;font-size:16px;padding:4px 6px;border-radius:6px;transition:background .15s;display:flex;align-items:center;justify-content:center}
 .vplayer-btn:hover{background:rgba(255,255,255,.18)}
 .vplayer-time{font-size:11.5px;color:#e2e8f0;font-family:ui-monospace,monospace;direction:ltr}
 .vplayer-right{display:flex;align-items:center;gap:6px}
-.vplayer-select{
-  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);
-  color:#fff;border-radius:6px;padding:3px 6px;font-size:11px;cursor:pointer;
-}
+.vplayer-select{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:6px;padding:3px 6px;font-size:11px;cursor:pointer}
 .vplayer-select option{color:#000}
 .vplayer-volume{width:70px;accent-color:var(--blue-500)}
 
-/* ============ EXAM ============ */
 .exam-layout{display:grid;grid-template-columns:1fr 260px;gap:18px;align-items:start}
 .q-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .q-dot{height:38px;border-radius:8px;border:1px solid var(--border-2);background:var(--surface);font-weight:800;cursor:pointer;font-size:12px;transition:all var(--transition)}
@@ -336,13 +199,11 @@ tr:hover td{background:var(--surface-2)}
 .exam-window-closed{background:var(--danger-soft);color:var(--danger);border:1px solid var(--danger-border)}
 .exam-window-upcoming{background:var(--warn-soft);color:var(--warn);border:1px solid #fde68a}
 
-/* ============ CHART ============ */
 .bar-chart{display:flex;align-items:flex-end;gap:12px;height:170px;padding:14px 8px 0;border-bottom:1px solid var(--border)}
 .bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
 .bar-fill{width:100%;max-width:50px;background:linear-gradient(180deg,var(--blue-500),var(--blue-700));border-radius:7px 7px 0 0;min-height:8px;transition:height .5s ease}
 .bar-lbl{font-size:11px;color:var(--muted);text-align:center;font-weight:600}
 
-/* ============ OVERLAYS ============ */
 .overlay{position:fixed;inset:0;background:rgba(12,45,72,.68);z-index:70;display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(4px);animation:fadeIn .18s ease}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 .modal{width:min(540px,100%);max-height:92vh;overflow-y:auto;background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);box-shadow:var(--shadow-lg);animation:modalIn .2s ease}
@@ -359,14 +220,12 @@ tr:hover td{background:var(--surface-2)}
 .cart-item{padding:13px 0;border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:9px}
 .otp-box{background:var(--warn-soft);border:1px dashed var(--warn);color:var(--warn);padding:11px;border-radius:9px;text-align:center;font-weight:600}
 
-/* ============ TOAST ============ */
 #toast-wrap{position:fixed;bottom:20px;left:20px;z-index:95;display:flex;flex-direction:column;gap:8px;pointer-events:none}
 .toast{background:var(--blue-800);color:#fff;padding:12px 18px;border-radius:10px;font-size:12.5px;font-weight:600;border-right:4px solid var(--cyan-500);box-shadow:var(--shadow-md);animation:toastIn .25s ease;pointer-events:auto}
 .toast.error{background:var(--danger);border-right-color:#fca5a5}
 .toast.warn{background:var(--warn);border-right-color:#fde68a}
 @keyframes toastIn{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:none}}
 
-/* ============ FOOTER ============ */
 footer.site-footer{margin-top:44px;background:linear-gradient(180deg,var(--blue-900),#061826);color:#a8c4d8;padding:34px 0 20px;border-top:3px solid var(--cyan-500)}
 .footer-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1.2fr;gap:24px;margin-bottom:20px}
 .footer-grid h3,.footer-grid h4{color:#fff;margin-bottom:10px;font-weight:800}
@@ -376,7 +235,6 @@ footer.site-footer{margin-top:44px;background:linear-gradient(180deg,var(--blue-
 .footer-grid a:hover{color:#7dd3fc}
 .footer-copy{border-top:1px solid rgba(255,255,255,.1);padding-top:14px;text-align:center;font-size:11.5px;color:#7a9ab0}
 
-/* ============ DATE PICKER ============ */
 .dp-header{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--blue-700);color:#fff;border-radius:9px;margin-bottom:12px}
 .dp-header button{background:rgba(255,255,255,.18);border:0;color:#fff;width:32px;height:32px;border-radius:7px;cursor:pointer;font-size:17px;font-weight:800;transition:all var(--transition)}
 .dp-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
@@ -388,7 +246,6 @@ footer.site-footer{margin-top:44px;background:linear-gradient(180deg,var(--blue-
 .dp-day.today{border:1px solid var(--cyan-500)}
 .dp-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;padding-top:12px;border-top:1px solid var(--border)}
 
-/* ============ MISC ============ */
 .empty-state{text-align:center;padding:40px 20px;color:var(--muted)}
 .empty-state .icon{font-size:40px;margin-bottom:8px;opacity:.5}
 .stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow-xs)}
@@ -396,26 +253,14 @@ footer.site-footer{margin-top:44px;background:linear-gradient(180deg,var(--blue-
 .stat-card .value{font-size:24px;font-weight:900;color:var(--primary)}
 .stat-card.gold .value{color:var(--gold)}
 .divider{height:1px;background:var(--border);margin:14px 0}
-.cover-upload{
-  border:2px dashed var(--border-2);border-radius:var(--radius);
-  padding:16px;text-align:center;cursor:pointer;transition:all var(--transition);
-  background:var(--surface-2);
-}
+.cover-upload{border:2px dashed var(--border-2);border-radius:var(--radius);padding:16px;text-align:center;cursor:pointer;transition:all var(--transition);background:var(--surface-2)}
 .cover-upload:hover{border-color:var(--primary);background:var(--primary-soft)}
 .cover-upload img{max-height:120px;margin:0 auto 8px;border-radius:8px}
 .cover-upload .hint{font-size:11.5px;color:var(--muted)}
 .watermark{position:fixed;bottom:16px;right:16px;font-size:10px;color:var(--muted);background:var(--surface);padding:4px 8px;border-radius:6px;opacity:.6;z-index:1;border:1px solid var(--border);pointer-events:none}
 
-@media(max-width:1000px){
-  .hero,.video-layout,.exam-layout{grid-template-columns:1fr}
-  .grid-3,.grid-4{grid-template-columns:repeat(2,1fr)}
-  .footer-grid{grid-template-columns:1fr 1fr}
-}
-@media(max-width:680px){
-  .grid-2,.grid-3,.grid-4,.filter-bar,.form-2,.form-3,.footer-grid{grid-template-columns:1fr}
-  .site-header{top:38px}
-  .nav-bar{top:auto}
-}
+@media(max-width:1000px){.hero,.video-layout,.exam-layout{grid-template-columns:1fr}.grid-3,.grid-4{grid-template-columns:repeat(2,1fr)}.footer-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:680px){.grid-2,.grid-3,.grid-4,.filter-bar,.form-2,.form-3,.footer-grid{grid-template-columns:1fr}.site-header{top:38px}.nav-bar{top:auto}}
 </style>
 </head>
 <body>
@@ -494,7 +339,6 @@ footer.site-footer{margin-top:44px;background:linear-gradient(180deg,var(--blue-
   </div>
 </footer>
 
-<!-- CART -->
 <div id="cart-overlay" class="drawer-overlay hidden" onclick="if(event.target===this)closeCart()">
   <div class="cart-drawer">
     <div class="modal-head"><strong>سبد خرید</strong><button class="modal-close" onclick="closeCart()">✕</button></div>
@@ -506,7 +350,6 @@ footer.site-footer{margin-top:44px;background:linear-gradient(180deg,var(--blue-
   </div>
 </div>
 
-<!-- AUTH -->
 <div id="auth-modal" class="overlay hidden" onclick="if(event.target===this)closeModal('auth-modal')">
   <div class="modal">
     <div class="modal-head"><h3>ورود / ثبت‌نام</h3><button class="modal-close" onclick="closeModal('auth-modal')">✕</button></div>
@@ -537,7 +380,6 @@ footer.site-footer{margin-top:44px;background:linear-gradient(180deg,var(--blue-
   </div>
 </div>
 
-<!-- GENERIC MODAL -->
 <div id="generic-modal" class="overlay hidden" onclick="if(event.target===this)closeModal('generic-modal')">
   <div id="generic-modal-box" class="modal wide">
     <div id="generic-modal-head" class="modal-head">
@@ -548,7 +390,6 @@ footer.site-footer{margin-top:44px;background:linear-gradient(180deg,var(--blue-
   </div>
 </div>
 
-<!-- DATE PICKER -->
 <div id="datepicker-modal" class="overlay hidden" onclick="if(event.target===this)closeModal('datepicker-modal')">
   <div class="modal" style="width:min(400px,100%)">
     <div class="modal-head gold"><h3>انتخاب تاریخ شمسی</h3><button class="modal-close" onclick="closeModal('datepicker-modal')">✕</button></div>
@@ -557,31 +398,31 @@ footer.site-footer{margin-top:44px;background:linear-gradient(180deg,var(--blue-
 </div>
 
 <div id="toast-wrap"></div>
-<div class="watermark">v6 · آبی روشن · پلیر اختصاصی</div>
+<div class="watermark">v7 · آبی روشن · مدیریت اساتید</div>
 
 <script>
 /* ================================================================
    CONFIG
    ================================================================ */
-const CONFIG = {
-  DB_KEY: 'chitchi_lms_v6',
-  SESSION_KEY: 'chitchi_session_v6',
-  THEME_KEY: 'chitchi_theme',
-  EXAM_KEY: 'chitchi_exam_'
+const CONFIG={
+  DB_KEY:'chitchi_lms_v7',
+  SESSION_KEY:'chitchi_session_v7',
+  THEME_KEY:'chitchi_theme',
+  EXAM_KEY:'chitchi_exam_'
 };
-const GRADES = ['دهم','یازدهم','دوازدهم','کنکور'];
-const MAJORS = ['تجربی','ریاضی','انسانی'];
-const JALALI_MONTHS = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+const GRADES=['دهم','یازدهم','دوازدهم','کنکور'];
+const MAJORS=['تجربی','ریاضی','انسانی'];
+const JALALI_MONTHS=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
 
 /* ================================================================
    UTILS
    ================================================================ */
-const $ = id => document.getElementById(id);
-const esc = s => String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
-const toFa = n => String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
-const fmtPrice = n => Number(n||0).toLocaleString('fa-IR')+' تومان';
-const uid = () => Date.now()+Math.floor(Math.random()*1000);
-const pad2 = n => String(n).padStart(2,'0');
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+const toFa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+const fmtPrice=n=>Number(n||0).toLocaleString('fa-IR')+' تومان';
+const uid=()=>Date.now()+Math.floor(Math.random()*1000);
+const pad2=n=>String(n).padStart(2,'0');
 
 async function sha256(str){
   const salted='CHITCHI_2026::'+String(str||'');
@@ -653,19 +494,11 @@ function nowShamsi(){
   const[jy,jm,jd]=g2j(d.getFullYear(),d.getMonth()+1,d.getDate());
   return jy+'/'+pad2(jm)+'/'+pad2(jd);
 }
-function nowShamsiTime(){
-  const d=new Date();
-  return pad2(d.getHours())+':'+pad2(d.getMinutes());
-}
 function displayDate(s){
   if(!s)return'—';
   const p=String(s).split('/');
   if(p.length!==3)return s;
   return toFa(p[2])+' '+JALALI_MONTHS[Number(p[1])-1]+' '+toFa(p[0]);
-}
-function displayDateTime(s,t){
-  if(!s)return'—';
-  return displayDate(s)+(t?' • '+toFa(t):'');
 }
 function shamsiToTimestamp(s){
   if(!s)return 0;
@@ -673,11 +506,6 @@ function shamsiToTimestamp(s){
   if(p.length!==3)return 0;
   const[gy,gm,gd]=j2g(p[0],p[1],p[2]);
   return new Date(gy,gm-1,gd).getTime();
-}
-function timestampToShamsi(ts){
-  const d=new Date(ts);
-  const[jy,jm,jd]=g2j(d.getFullYear(),d.getMonth()+1,d.getDate());
-  return jy+'/'+pad2(jm)+'/'+pad2(jd);
 }
 
 /* ================================================================
@@ -816,7 +644,7 @@ function defaultDB(){
 /* ================================================================
    DB LAYER
    ================================================================ */
-const DB = {
+const DB={
   data:null,
   load(){
     try{
@@ -1018,7 +846,7 @@ function closeModal(id){
 /* ================================================================
    HELPERS
    ================================================================ */
-function getTeacher(id){return DB.data.teachers.find(t=>t.id===Number(id))||{name:'—'}}
+function getTeacher(id){return DB.data.teachers.find(t=>t.id===Number(id))||{name:'—',spec:''}}
 function getCover(type,item){
   if(item&&item.image)return item.image;
   if(type==='package')return svgCover(item?item.title:'پکیج','#10436b','#38a0ee');
@@ -1063,12 +891,10 @@ function examWindowStatus(ex){
   if(now>end)return{status:'closed',start,end};
   return{status:'open',start,end};
 }
-function isExamOpen(ex){
-  return examWindowStatus(ex).status==='open';
-}
+function isExamOpen(ex){return examWindowStatus(ex).status==='open'}
 
 /* ================================================================
-   FILE UPLOAD HELPERS
+   FILE UPLOAD
    ================================================================ */
 function readFileAsDataURL(file,cb){
   const reader=new FileReader();
@@ -1085,8 +911,6 @@ function handleCoverUpload(input,cb){
 /* ================================================================
    CUSTOM VIDEO PLAYER
    ================================================================ */
-let vplayerState={playing:false,muted:false,volume:1,speed:1,currentTime:0,duration:0};
-
 function renderVideoPlayer(src,poster){
   return `<div class="vplayer" id="vplayer" onmouseenter="vplayerShowControls()" onmouseleave="vplayerHideControls()">
     <video id="lms-video" preload="metadata" ${poster?`poster="${esc(poster)}"`:''} playsinline>
@@ -1107,12 +931,9 @@ function renderVideoPlayer(src,poster){
           <button class="vplayer-btn" id="vplayer-mute-btn" onclick="vplayerToggleMute()">🔊</button>
           <input type="range" class="vplayer-volume" id="vplayer-volume" min="0" max="1" step="0.05" value="1" oninput="vplayerSetVolume(this.value)"/>
           <select class="vplayer-select" id="vplayer-speed" onchange="vplayerSetSpeed(this.value)">
-            <option value="0.5">0.5x</option>
-            <option value="0.75">0.75x</option>
-            <option value="1" selected>1x</option>
-            <option value="1.25">1.25x</option>
-            <option value="1.5">1.5x</option>
-            <option value="2">2x</option>
+            <option value="0.5">0.5x</option><option value="0.75">0.75x</option>
+            <option value="1" selected>1x</option><option value="1.25">1.25x</option>
+            <option value="1.5">1.5x</option><option value="2">2x</option>
           </select>
           <button class="vplayer-btn" onclick="vplayerFullscreen()">⛶</button>
         </div>
@@ -1120,80 +941,49 @@ function renderVideoPlayer(src,poster){
     </div>
   </div>`;
 }
-
 function bindVideoPlayer(){
-  const video=$('lms-video');
-  if(!video)return;
+  const video=$('lms-video');if(!video)return;
   const progress=$('vplayer-progress-fill');
   const timeEl=$('vplayer-time');
   const playBtn=$('vplayer-play-btn');
-  const muteBtn=$('vplayer-mute-btn');
   const volume=$('vplayer-volume');
   const speed=$('vplayer-speed');
-
   const updateTime=()=>{
     const cur=video.currentTime||0,dur=video.duration||0;
-    const pct=dur?Math.min(100,(cur/dur)*100):0;
-    if(progress)progress.style.width=pct+'%';
+    if(progress)progress.style.width=(dur?Math.min(100,(cur/dur)*100):0)+'%';
     if(timeEl)timeEl.textContent=formatTime(cur)+' / '+formatTime(dur);
   };
-  const updatePlayBtn=()=>{
-    if(playBtn)playBtn.textContent=video.paused?'▶':'⏸';
-  };
+  const updatePlayBtn=()=>{if(playBtn)playBtn.textContent=video.paused?'▶':'⏸'};
   video.addEventListener('timeupdate',updateTime);
   video.addEventListener('loadedmetadata',()=>{updateTime();updatePlayBtn()});
-  video.addEventListener('play',()=>{updatePlayBtn();vplayerState.playing=true});
-  video.addEventListener('pause',()=>{updatePlayBtn();vplayerState.playing=false});
-  video.addEventListener('ended',()=>{updatePlayBtn();vplayerState.playing=false});
-
+  video.addEventListener('play',updatePlayBtn);
+  video.addEventListener('pause',updatePlayBtn);
+  video.addEventListener('ended',updatePlayBtn);
   if(volume)video.volume=parseFloat(volume.value);
   if(speed)video.playbackRate=parseFloat(speed.value);
   updatePlayBtn();
 }
 function formatTime(sec){
   if(!isFinite(sec))return'00:00';
-  const m=Math.floor(sec/60),s=Math.floor(sec%60);
-  return pad2(m)+':'+pad2(s);
+  return pad2(Math.floor(sec/60))+':'+pad2(Math.floor(sec%60));
 }
-function vplayerShowControls(){
-  const c=$('vplayer-controls');
-  if(c)c.style.opacity='1';
-}
-function vplayerHideControls(){
-  const v=$('lms-video');
-  const c=$('vplayer-controls');
-  if(c&&v&&!v.paused)c.style.opacity='0';
-}
-function vplayerTogglePlay(){
-  const v=$('lms-video');if(!v)return;
-  if(v.paused)v.play();else v.pause();
-}
-function vplayerSkip(delta){
-  const v=$('lms-video');if(!v)return;
-  v.currentTime=Math.max(0,Math.min(v.duration||0,v.currentTime+delta));
-}
+function vplayerShowControls(){const c=$('vplayer-controls');if(c)c.style.opacity='1'}
+function vplayerHideControls(){const v=$('lms-video'),c=$('vplayer-controls');if(c&&v&&!v.paused)c.style.opacity='0'}
+function vplayerTogglePlay(){const v=$('lms-video');if(!v)return;v.paused?v.play():v.pause()}
+function vplayerSkip(d){const v=$('lms-video');if(!v)return;v.currentTime=Math.max(0,Math.min(v.duration||0,v.currentTime+d))}
 function vplayerSeek(e){
   const v=$('lms-video'),bar=$('vplayer-progress');if(!v||!bar)return;
   const rect=bar.getBoundingClientRect();
   const pct=(e.clientX-rect.left)/rect.width;
   v.currentTime=pct*(v.duration||0);
 }
-function vplayerToggleMute(){
-  const v=$('lms-video'),btn=$('vplayer-mute-btn');if(!v)return;
-  v.muted=!v.muted;
-  if(btn)btn.textContent=v.muted?'🔇':'🔊';
-}
+function vplayerToggleMute(){const v=$('lms-video'),btn=$('vplayer-mute-btn');if(!v)return;v.muted=!v.muted;if(btn)btn.textContent=v.muted?'🔇':'🔊'}
 function vplayerSetVolume(val){
   const v=$('lms-video');if(!v)return;
-  v.volume=parseFloat(val);
-  v.muted=parseFloat(val)===0;
-  const btn=$('vplayer-mute-btn');
-  if(btn)btn.textContent=v.muted?'🔇':'🔊';
+  v.volume=parseFloat(val);v.muted=parseFloat(val)===0;
+  const btn=$('vplayer-mute-btn');if(btn)btn.textContent=v.muted?'🔇':'🔊';
 }
-function vplayerSetSpeed(val){
-  const v=$('lms-video');if(!v)return;
-  v.playbackRate=parseFloat(val);
-}
+function vplayerSetSpeed(val){const v=$('lms-video');if(!v)return;v.playbackRate=parseFloat(val)}
 function vplayerFullscreen(){
   const vp=$('vplayer');if(!vp)return;
   if(vp.requestFullscreen)vp.requestFullscreen();
@@ -1330,7 +1120,6 @@ function viewHome(){
   <div class="section-head"><div><h2 class="section-title">دوره‌های آموزشی</h2></div><button class="btn btn-outline btn-sm" onclick="go('courses')">همه</button></div>
   <div class="grid-3">${DB.data.courses.slice(0,3).map(courseCard).join('')}</div>`;
 }
-
 function viewPackages(){
   return `<div class="section-head"><div><h2 class="section-title">پکیج‌های اشتراک</h2><p class="section-sub">کد تخفیف هر پکیج اختصاصی است</p></div></div>
     <div class="grid-3">${DB.data.packages.map(packageCard).join('')}</div>`;
@@ -1373,12 +1162,12 @@ function viewSchedule(){
     <div class="grid-3">${DB.data.examSchedules.map(scheduleCard).join('')}</div>`;
 }
 function viewTeachers(){
-  return `<div class="section-head"><div><h2 class="section-title">اساتید</h2></div></div>
-    <div class="grid-3">${DB.data.teachers.map(t=>`
+  return `<div class="section-head"><div><h2 class="section-title">اساتید</h2><p class="section-sub">تیم علمی موسسه</p></div></div>
+    ${DB.data.teachers.length?`<div class="grid-3">${DB.data.teachers.map(t=>`
       <article class="card"><div class="card-cover"><img src="${getCover('teacher',t)}" alt="${esc(t.name)}"/></div>
       <div class="card-body"><h3 class="card-title">${esc(t.name)}</h3>
       <div class="tag-row"><span class="badge badge-green">${esc(t.spec)}</span></div>
-      <p class="card-meta">${esc(t.bio)}</p></div></article>`).join('')}</div>`;
+      <p class="card-meta">${esc(t.bio)}</p></div></article>`).join('')}</div>`:'<div class="empty-state"><div class="icon">👤</div><p>هنوز استادی ثبت نشده</p></div>'}`;
 }
 function viewBlog(){
   return `<div class="section-head"><div><h2 class="section-title">بلاگ آموزشی</h2></div></div>
@@ -1481,7 +1270,6 @@ function viewAbout(){
 function viewStudentPanel(){
   if(!currentUser)return '';
   const myEnroll=DB.data.enrollments.filter(e=>e.username===currentUser.username);
-  const myOrders=DB.data.orders.filter(o=>o.username===currentUser.username);
   const myResults=DB.data.examResults.filter(r=>r.username===currentUser.username);
   const myNotifs=DB.data.notifications.filter(n=>n.username===currentUser.username||n.username==='all');
   const myWallet=DB.data.walletTransactions.filter(w=>w.username===currentUser.username);
@@ -1577,7 +1365,7 @@ function viewStudentPanel(){
         <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
       </div>
       <div class="video-layout">
-        <div>${vidSrc?renderVideoPlayer(vidSrc,getCover('course',c)):'<div class="empty-state"><p>ویدیویی موجود نیست</div>'}</div>
+        <div>${vidSrc?renderVideoPlayer(vidSrc,getCover('course',c)):'<div class="empty-state"><p>ویدیویی موجود نیست</p></div>'}</div>
         <div>${chapters.map(ch=>`<div style="margin-bottom:12px">
           <div style="font-size:12px;font-weight:800;margin-bottom:6px">${esc(ch.title)}</div>
           ${(ch.sessions||[]).map(ss=>`<div class="session-item ${s&&s.id===ss.id?'active':''}" onclick="selectedSessionId=${ss.id};renderView()">
@@ -1719,7 +1507,6 @@ function startExam(examId,isMakeup){
   },1000);
   renderView();
 }
-
 function renderExamRunner(){
   const ex=DB.data.exams.find(x=>x.id===exam.examId);
   if(!ex){exam.active=false;return '<div class="empty-state"><p>آزمون یافت نشد</p></div>'}
@@ -1767,7 +1554,6 @@ function selectOption(qid,idx){
   else exam.answers[qid]=idx;
   renderView();
 }
-
 function finishExam(){
   if(!exam.active)return;
   const ex=DB.data.exams.find(x=>x.id===exam.examId);
@@ -1799,7 +1585,6 @@ function finishExam(){
   showReport(res.id);
   renderView();
 }
-
 function showReport(id){
   const r=DB.data.examResults.find(x=>x.id===id);
   if(!r)return;
@@ -2051,6 +1836,7 @@ function viewAdminPanel(){
       <button class="sub-tab ${adminTab==='exams'?'active':''}" onclick="adminTab='exams';renderView()">آزمون‌ها</button>
       <button class="sub-tab ${adminTab==='schedule'?'active':''}" onclick="adminTab='schedule';renderView()">برنامه آزمون</button>
       <button class="sub-tab ${adminTab==='classes'?'active':''}" onclick="adminTab='classes';renderView()">کلاس‌های آنلاین</button>
+      <button class="sub-tab ${adminTab==='teachers'?'active':''}" onclick="adminTab='teachers';renderView()">اساتید</button>
       <button class="sub-tab ${adminTab==='users'?'active':''}" onclick="adminTab='users';renderView()">کاربران</button>
       <button class="sub-tab ${adminTab==='tickets'?'active':''}" onclick="adminTab='tickets';renderView()">تیکت‌ها</button>
       <button class="sub-tab ${adminTab==='audit'?'active':''}" onclick="adminTab='audit';renderView()">Audit Log</button>
@@ -2061,14 +1847,14 @@ function viewAdminPanel(){
     const bars=[
       {lbl:'دوره‌ها',val:DB.data.courses.length},{lbl:'پکیج‌ها',val:DB.data.packages.length},
       {lbl:'کتاب‌ها',val:DB.data.books.length},{lbl:'آزمون‌ها',val:DB.data.exams.length},
-      {lbl:'کلاس‌ها',val:DB.data.onlineClasses.length},{lbl:'دانش‌آموزان',val:studentCount}
+      {lbl:'کلاس‌ها',val:DB.data.onlineClasses.length},{lbl:'اساتید',val:DB.data.teachers.length}
     ];
     const maxV=Math.max(1,...bars.map(b=>b.val));
     return tabs+`<div class="grid-4">
       <div class="stat-card"><div class="label">فروش کل</div><div class="value">${fmtPrice(totalSales)}</div></div>
       <div class="stat-card gold"><div class="label">دانش‌آموزان</div><div class="value">${toFa(studentCount)}</div></div>
       <div class="stat-card"><div class="label">دوره‌ها</div><div class="value">${toFa(DB.data.courses.length)}</div></div>
-      <div class="stat-card"><div class="label">کلاس‌ها</div><div class="value">${toFa(DB.data.onlineClasses.length)}</div></div>
+      <div class="stat-card"><div class="label">اساتید</div><div class="value">${toFa(DB.data.teachers.length)}</div></div>
     </div>
     <div class="panel"><h3 style="margin-bottom:10px">نمودار</h3>
       <div class="bar-chart">${bars.map(b=>`
@@ -2133,6 +1919,34 @@ function viewAdminPanel(){
           <button class="btn btn-danger btn-sm" onclick="deleteItem('onlineClasses',${c.id})">حذف</button></td></tr>`).join('')}
       </tbody></table></div></div>`;
   }
+  if(adminTab==='teachers'){
+    return tabs+`<div class="panel">
+      <div class="panel-head"><h3>مدیریت اساتید</h3><button class="btn btn-primary btn-sm" onclick="openTeacherModal()">+ استاد جدید</button></div>
+      ${DB.data.teachers.length?`<div class="table-wrap"><table>
+        <thead><tr><th>تصویر</th><th>نام</th><th>تخصص</th><th>دوره‌ها / کلاس‌ها</th><th>عملیات</th></tr></thead>
+        <tbody>
+          ${DB.data.teachers.map(t=>{
+            const courseCount=DB.data.courses.filter(c=>c.teacherId===t.id).length;
+            const classCount=DB.data.onlineClasses.filter(c=>c.teacherId===t.id).length;
+            return `<tr>
+              <td>
+                ${t.image
+                  ? `<img src="${esc(t.image)}" alt="${esc(t.name)}" style="width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid var(--border)"/>`
+                  : `<div style="width:44px;height:44px;border-radius:50%;background:var(--primary-soft);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--primary);font-size:17px">${esc((t.name||'؟')[0])}</div>`}
+              </td>
+              <td><strong>${esc(t.name)}</strong></td>
+              <td><span class="badge badge-green">${esc(t.spec)}</span></td>
+              <td style="font-size:12px">${toFa(courseCount)} دوره • ${toFa(classCount)} کلاس</td>
+              <td style="display:flex;gap:6px;flex-wrap:wrap">
+                <button class="btn btn-dark btn-sm" onclick="openTeacherModal(${t.id})">ویرایش</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteTeacher(${t.id})">حذف</button>
+              </td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table></div>`:'<div class="empty-state"><div class="icon">👤</div><p>هنوز استادی ثبت نشده است</p><button class="btn btn-primary btn-sm" onclick="openTeacherModal()">+ افزودن اولین استاد</button></div>'}
+    </div>`;
+  }
   if(adminTab==='users'){
     return tabs+`<div class="panel">
       <h3 style="margin-bottom:10px">کاربران</h3>
@@ -2187,6 +2001,16 @@ function viewAdminPanel(){
 }
 
 /* ================================================================
+   ADMIN CRUD — GENERIC DELETE
+   ================================================================ */
+function deleteItem(col,id){
+  if(!confirm('حذف؟'))return;
+  DB.data[col]=DB.data[col].filter(x=>x.id!==id);
+  logAudit(currentUser.username,'حذف '+col+' #'+id);
+  DB.save();renderView();toast('حذف شد');
+}
+
+/* ================================================================
    ADMIN CRUD — PACKAGES
    ================================================================ */
 function openPackageModal(id){
@@ -2222,6 +2046,7 @@ function savePackage(e,id){
    ADMIN CRUD — COURSES
    ================================================================ */
 function openCourseModal(id){
+  if(!DB.data.teachers.length){toast('ابتدا حداقل یک استاد ثبت کنید','warn');adminTab='teachers';renderView();return}
   const c=id?DB.data.courses.find(x=>x.id===id):null;
   openModal(c?'ویرایش دوره':'دوره جدید',
     `<form onsubmit="saveCourse(event,${c?c.id:0})" style="display:flex;flex-direction:column;gap:12px">
@@ -2394,6 +2219,7 @@ function saveSchedule(e){
    ADMIN CRUD — ONLINE CLASSES
    ================================================================ */
 function openClassModal(id){
+  if(!DB.data.teachers.length){toast('ابتدا حداقل یک استاد ثبت کنید','warn');adminTab='teachers';renderView();return}
   const c=id?DB.data.onlineClasses.find(x=>x.id===id):null;
   openModal(c?'ویرایش کلاس':'کلاس جدید',
     `<form onsubmit="saveClass(event,${c?c.id:0})" style="display:flex;flex-direction:column;gap:12px">
@@ -2426,6 +2252,53 @@ function saveClass(e,id){
   if(id){const it=DB.data.onlineClasses.find(x=>x.id===id);if(it)Object.assign(it,obj)}
   else DB.data.onlineClasses.unshift({id:uid(),...obj});
   DB.save();closeModal('generic-modal');renderView();toast('ذخیره شد');
+}
+
+/* ================================================================
+   ADMIN CRUD — TEACHERS
+   ================================================================ */
+function openTeacherModal(id){
+  const t=id?DB.data.teachers.find(x=>x.id===id):null;
+  openModal(t?'ویرایش استاد':'استاد جدید',
+    `<form onsubmit="saveTeacher(event,${t?t.id:0})" style="display:flex;flex-direction:column;gap:14px">
+      <div class="cover-upload" onclick="$('ft-img-file').click()">
+        <img id="ft-img-preview" src="${t&&t.image?esc(t.image):svgCover('تصویر استاد','#0c2d48','#1e88d8')}" style="width:110px;height:110px;border-radius:50%;object-fit:cover;margin:0 auto 10px;border:3px solid var(--border)"/>
+        <div class="hint">برای آپلود تصویر کلیک کنید (حداکثر ۲ مگابایت)</div>
+        <input type="file" id="ft-img-file" accept="image/*" class="hidden" onchange="handleCoverUpload(this,d=>{$('ft-img-preview').src=d;$('ft-img-data').value=d})"/>
+        <input type="hidden" id="ft-img-data" value="${esc(t?(t.image||''):'')}"/>
+      </div>
+      <div class="form-2">
+        <div class="form-group"><label>نام و نام خانوادگی</label><input id="ft-name" class="input" required value="${esc(t?t.name:'')}" placeholder="مثلاً دکتر فرزام فرهمندنیا"/></div>
+        <div class="form-group"><label>تخصص</label><input id="ft-spec" class="input" required value="${esc(t?t.spec:'')}" placeholder="مثلاً زیست‌شناسی کنکور"/></div>
+      </div>
+      <div class="form-group"><label>بیوگرافی</label><textarea id="ft-bio" class="input" rows="3" placeholder="توضیح کوتاه درباره سابقه و رویکرد استاد...">${esc(t?t.bio:'')}</textarea></div>
+      <button type="submit" class="btn btn-primary btn-lg">ذخیره استاد</button>
+    </form>`,'',true);
+}
+function saveTeacher(e,id){
+  e.preventDefault();
+  const obj={name:$('ft-name').value.trim(),spec:$('ft-spec').value.trim(),bio:$('ft-bio').value.trim(),image:$('ft-img-data').value};
+  if(!obj.name||!obj.spec){toast('نام و تخصص الزامی است','error');return}
+  if(id){const it=DB.data.teachers.find(x=>x.id===id);if(it)Object.assign(it,obj)}
+  else DB.data.teachers.unshift({id:uid(),...obj});
+  logAudit(currentUser.username,'ذخیره استاد '+obj.name);
+  DB.save();closeModal('generic-modal');renderView();
+  toast(id?'استاد ویرایش شد':'استاد اضافه شد');
+}
+function deleteTeacher(id){
+  const t=DB.data.teachers.find(x=>x.id===id);
+  if(!t)return;
+  const courseCount=DB.data.courses.filter(c=>c.teacherId===id).length;
+  const classCount=DB.data.onlineClasses.filter(c=>c.teacherId===id).length;
+  if(courseCount>0||classCount>0){
+    const msg=`این استاد در حال حاضر به ${toFa(courseCount)} دوره و ${toFa(classCount)} کلاس متصل است. با حذف ایشان، این موارد بدون مدرس خواهند شد. ادامه می‌دهید؟`;
+    if(!confirm(msg))return;
+  }else{
+    if(!confirm('استاد «'+t.name+'» حذف شود؟'))return;
+  }
+  DB.data.teachers=DB.data.teachers.filter(x=>x.id!==id);
+  logAudit(currentUser.username,'حذف استاد '+t.name);
+  DB.save();renderView();toast('استاد حذف شد');
 }
 
 /* ================================================================
