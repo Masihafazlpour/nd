@@ -40,7 +40,7 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{font-family:'Vazirmatn',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);line-height:1.7;font-size:14px;overflow-x:hidden;transition:background var(--transition),color var(--transition);-webkit-font-smoothing:antialiased}
+body{font-family:'Vazirmatn',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);line-height:1.7;font-size:14px;overflow-x:hidden;transition:background var(--transition),color var(--transition);-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 button,input,select,textarea{font-family:inherit}
 img{max-width:100%;display:block}
 a{color:inherit;text-decoration:none}
@@ -228,7 +228,7 @@ tr:hover td{background:var(--surface-2)}
 .toast.warn{background:var(--warn);border-right-color:#fde68a}
 @keyframes toastIn{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:none}}
 
-footer.site-footer{margin-top:44px;background:linear-gradient(180deg,var(--blue-900),#061826);color:#a8c4d8;padding:34px 0 20px;border-top:3px solid var(--cyan-500)}
+footer.site-footer{margin-top:auto;background:linear-gradient(180deg,var(--blue-900),#061826);flex-shrink:0;color:#a8c4d8;padding:34px 0 20px;border-top:3px solid var(--cyan-500)}
 .footer-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1.2fr;gap:24px;margin-bottom:20px}
 .footer-grid h3,.footer-grid h4{color:#fff;margin-bottom:10px;font-weight:800}
 .footer-grid h4{font-size:13px}
@@ -309,7 +309,7 @@ footer.site-footer{margin-top:44px;background:linear-gradient(180deg,var(--blue-
   </div>
 </header>
 
-<main class="container" id="view-container"></main>
+<main class="container" id="view-container" style="flex:1 0 auto;width:100%"></main>
 
 <footer class="site-footer">
   <div class="container">
@@ -326,7 +326,10 @@ footer.site-footer{margin-top:44px;background:linear-gradient(180deg,var(--blue-
         <a onclick="go('schedule')">برنامه آزمون‌ها</a>
         <a onclick="go('tools')">ابزارهای رایگان</a>
       </div>
-
+      <div>
+        <h4>حساب‌های تست</h4>
+        <p>ورود مدیر و دانش‌آموز با حساب‌های ایجادشده در سامانه انجام می‌شود.</p>
+      </div>
       <div>
         <h4>تماس با ما</h4>
         <p>تلفن: <span class="mono">021-8800-1405</span></p>
@@ -888,6 +891,50 @@ function logAudit(actor,action){
 /* ================================================================
    AUTH
    ================================================================ */
+/* ================================================================
+   AUTH UI — HEADER BUTTONS AND LOGIN / REGISTER MODAL
+   ================================================================ */
+function updateHeaderAuth(){
+  const header=$('header-auth');
+  const note=$('top-auth-note');
+  if(!header)return;
+  if(currentUser){
+    const displayName=currentUser.name||currentUser.username||'کاربر';
+    header.innerHTML=`
+      <span class="badge badge-green">${esc(displayName)}</span>
+      <button type="button" class="btn btn-outline btn-sm" onclick="openPanel()">پنل کاربری</button>
+      <button type="button" class="btn btn-sm" onclick="doLogout()">خروج</button>`;
+    if(note)note.textContent='وارد شده‌اید: '+displayName;
+  }else{
+    header.innerHTML=`
+      <button type="button" class="btn btn-outline btn-sm" onclick="openAuthModal('login')">ورود</button>
+      <button type="button" class="btn btn-primary btn-sm" onclick="openAuthModal('register')">ثبت‌نام</button>`;
+    if(note)note.textContent='برای دسترسی به پنل وارد شوید';
+  }
+}
+function openAuthModal(tab='login',reason=''){
+  if(!supabaseClient){
+    toast('اتصال پایگاه داده آماده نیست؛ تنظیمات Supabase را بررسی کنید.','error');
+    return;
+  }
+  const reasonEl=$('auth-reason');
+  if(reasonEl){
+    reasonEl.textContent=reason||'';
+    reasonEl.classList.toggle('hidden',!reason);
+  }
+  switchAuthTab(tab);
+  $('auth-modal').classList.remove('hidden');
+  const target=tab==='register'?'reg-name':'login-user';
+  setTimeout(()=>$(target)?.focus(),50);
+}
+function switchAuthTab(tab){
+  const register=tab==='register';
+  $('login-form').classList.toggle('hidden',register);
+  $('register-form').classList.toggle('hidden',!register);
+  $('auth-tab-login').classList.toggle('btn-primary',!register);
+  $('auth-tab-register').classList.toggle('btn-primary',register);
+}
+
 async function fetchCurrentProfile(authUser){
   if(!authUser)return null;
   const {data,error}=await supabaseClient.from('profiles').select('id,email,username,full_name,role,grade,major,is_active').eq('id',authUser.id).single();
@@ -2582,6 +2629,7 @@ document.addEventListener('DOMContentLoaded',async()=>{
   }catch(err){
     console.error(err);
     $('view-container').innerHTML=`<div class="panel"><h3>اتصال پایگاه داده برقرار نشد</h3><p style="margin-top:8px;color:var(--text-2)">${esc(err.message||'خطای نامشخص')}</p><p style="margin-top:8px;font-size:12px;color:var(--muted)">ابتدا فایل database.sql را در SQL Editor پروژه اجرا کنید، سپس نشانی پروژه و کلید عمومی را در ابتدای index.html وارد کنید. اطلاعات سامانه در پایگاه داده ابری ذخیره خواهد شد.</p></div>`;
+    updateHeaderAuth();
     return;
   }
   applySettings();
