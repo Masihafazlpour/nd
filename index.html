@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>سامانه جامع آموزشی — نسخه ۷</title>
+<title>موسسه علمی و آموزشی چیت‌چی</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -194,6 +194,8 @@ tr:hover td{background:var(--surface-2)}
 .opt-row:hover{background:var(--primary-soft);border-color:var(--primary)}
 .opt-row.selected{background:var(--primary-soft);border-color:var(--primary);box-shadow:0 0 0 2px rgba(30,136,216,.15)}
 .opt-row input{accent-color:var(--primary);cursor:pointer}
+.opt-letter{width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid var(--border-2);border-radius:8px;font-size:12px;font-weight:900;color:var(--primary);background:var(--surface-2)}
+.opt-row.selected .opt-letter{background:var(--primary);border-color:var(--primary);color:#fff}
 .exam-window-badge{font-size:11px;font-weight:700;padding:4px 10px;border-radius:7px}
 .exam-window-open{background:var(--success-soft);color:var(--success);border:1px solid #a7e3c4}
 .exam-window-closed{background:var(--danger-soft);color:var(--danger);border:1px solid var(--danger-border)}
@@ -324,11 +326,7 @@ footer.site-footer{margin-top:44px;background:linear-gradient(180deg,var(--blue-
         <a onclick="go('schedule')">برنامه آزمون‌ها</a>
         <a onclick="go('tools')">ابزارهای رایگان</a>
       </div>
-      <div>
-        <h4>حساب‌های تست</h4>
-        <p>مدیر کل: <strong class="mono">admin</strong> / رمز: <strong class="mono">ChitChi@1405</strong></p>
-        <p>دانش‌آموز: <strong class="mono">student</strong> / رمز: <strong class="mono">1234</strong></p>
-      </div>
+
       <div>
         <h4>تماس با ما</h4>
         <p>تلفن: <span class="mono">021-8800-1405</span></p>
@@ -360,7 +358,7 @@ footer.site-footer{margin-top:44px;background:linear-gradient(180deg,var(--blue-
       </div>
       <div id="auth-reason" class="otp-box hidden" style="font-size:12px"></div>
       <form id="login-form" onsubmit="doLogin(event)" style="display:flex;flex-direction:column;gap:10px">
-        <div class="form-group"><label>نام کاربری</label><input id="login-user" class="input mono" required placeholder="admin / student" /></div>
+        <div class="form-group"><label>ایمیل حساب</label><input id="login-user" type="email" class="input mono" required placeholder="name@example.com" /></div>
         <div class="form-group"><label>رمز عبور</label><input id="login-pass" type="password" class="input mono" required /></div>
         <button type="submit" class="btn btn-primary btn-block btn-lg">ورود امن</button>
       </form>
@@ -368,7 +366,8 @@ footer.site-footer{margin-top:44px;background:linear-gradient(180deg,var(--blue-
         <div class="form-group"><label>نام و نام خانوادگی</label><input id="reg-name" class="input" required /></div>
         <div class="form-2">
           <div class="form-group"><label>نام کاربری</label><input id="reg-user" class="input mono" required /></div>
-          <div class="form-group"><label>رمز عبور (حداقل ۴)</label><input id="reg-pass" type="password" class="input mono" minlength="4" required /></div>
+          <div class="form-group"><label>ایمیل</label><input id="reg-email" type="email" class="input mono" required /></div>
+          <div class="form-group"><label>رمز عبور (حداقل ۶)</label><input id="reg-pass" type="password" class="input mono" minlength="6" required /></div>
         </div>
         <div class="form-2">
           <div class="form-group"><label>پایه</label><select id="reg-grade" class="input"></select></div>
@@ -400,16 +399,32 @@ footer.site-footer{margin-top:44px;background:linear-gradient(180deg,var(--blue-
 <div id="toast-wrap"></div>
 <div class="watermark">v7 · آبی روشن · مدیریت اساتید</div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 /* ================================================================
    CONFIG
    ================================================================ */
 const CONFIG={
-  DB_KEY:'chitchi_lms_v7',
-  SESSION_KEY:'chitchi_session_v7',
-  THEME_KEY:'chitchi_theme',
-  EXAM_KEY:'chitchi_exam_'
+  SUPABASE_URL:'https://erxubodghwdgbcpeudqr.supabase.co',
+  SUPABASE_PUBLISHABLE_KEY:'sb_publishable_XuUlKHsZUn5jKNlAoLRfAQ_-7nV_vXw'
 };
+let supabaseClient=null;
+const PUBLIC_COLLECTIONS=['settings','teachers','packages','courseCategories','courses','books','exams','examSchedules','onlineClasses','blogPosts','faqs','leagues'];
+const PRIVATE_COLLECTIONS=['orders','enrollments','completedSessions','supportTickets','notifications','walletTransactions','auditLogs'];
+const STUDENT_WRITABLE_COLLECTIONS=['orders','supportTickets','notifications','completedSessions','auditLogs'];
+function initSupabase(){
+  if(!window.supabase||!window.supabase.createClient)throw new Error('کتابخانه اتصال پایگاه داده بارگذاری نشد. اتصال اینترنت را بررسی کنید.');
+  if(CONFIG.SUPABASE_URL.includes('YOUR_PROJECT_ID')||CONFIG.SUPABASE_PUBLISHABLE_KEY.includes('YOUR_SUPABASE'))throw new Error('ابتدا آدرس پروژه و کلید عمومی Supabase را در ابتدای فایل index.html وارد کنید.');
+  const sessionStorageAdapter={
+    getItem:key=>window.sessionStorage.getItem(key),
+    setItem:(key,value)=>window.sessionStorage.setItem(key,value),
+    removeItem:key=>window.sessionStorage.removeItem(key)
+  };
+  supabaseClient=window.supabase.createClient(CONFIG.SUPABASE_URL,CONFIG.SUPABASE_PUBLISHABLE_KEY,{
+    auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:sessionStorageAdapter,storageKey:'chitchi_cloud_auth'}
+  });
+  return supabaseClient;
+}
 const GRADES=['دهم','یازدهم','دوازدهم','کنکور'];
 const MAJORS=['تجربی','ریاضی','انسانی'];
 const JALALI_MONTHS=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
@@ -423,6 +438,13 @@ const toFa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
 const fmtPrice=n=>Number(n||0).toLocaleString('fa-IR')+' تومان';
 const uid=()=>Date.now()+Math.floor(Math.random()*1000);
 const pad2=n=>String(n).padStart(2,'0');
+function stableStringify(value){
+  if(value===undefined||typeof value==='function'||typeof value==='symbol')return 'null';
+  if(value===null||typeof value!=='object')return JSON.stringify(value);
+  if(Array.isArray(value))return '['+value.map(v=>stableStringify(v)).join(',')+']';
+  const keys=Object.keys(value).filter(k=>value[k]!==undefined&&typeof value[k]!=='function'&&typeof value[k]!=='symbol').sort();
+  return '{'+keys.map(k=>JSON.stringify(k)+':'+stableStringify(value[k])).join(',')+'}';
+}
 
 async function sha256(str){
   const salted='CHITCHI_2026::'+String(str||'');
@@ -459,7 +481,8 @@ function svgCover(text,c1,c2){
    JALALI CALENDAR
    ================================================================ */
 function g2j(gy,gm,gd){
-  const gdm=[31,28,31,30,31,30,31,31,30,31,30,31];
+  // Cumulative Gregorian day offsets; January must start at 0.
+  const gdm=[0,31,59,90,120,151,181,212,243,273,304,334];
   const gy2=gm>2?gy+1:gy;
   let days=355666+365*gy+Math.floor((gy2+3)/4)-Math.floor((gy2+99)/100)+Math.floor((gy2+399)/400)+gd+gdm[gm-1];
   let jy=-1595+33*Math.floor(days/12053);days%=12053;
@@ -486,7 +509,12 @@ function j2g(jy,jm,jd){
   for(gm=0;gm<12;gm++){const d=gdm[gm]+(gm===1&&leap?1:0);if(g<d)break;g-=d}
   return[gy,gm+1,g+1];
 }
-function isJLeap(jy){return((((jy-474)%2820)+474+38)*682)%2816<682}
+function isJLeap(jy){
+  // Keep leap-year detection consistent with the Jalali/Gregorian converter.
+  const [gy,gm,gd]=j2g(jy,1,1);
+  const [nextGy,nextGm,nextGd]=j2g(jy+1,1,1);
+  return Date.UTC(nextGy,nextGm-1,nextGd)-Date.UTC(gy,gm-1,gd)===366*86400000;
+}
 function jDaysInMonth(jy,jm){if(jm<=6)return 31;if(jm<=11)return 30;return isJLeap(jy)?30:29}
 function jWeekday(jy,jm,jd){const[gy,gm,gd]=j2g(jy,jm,jd);return new Date(gy,gm-1,gd).getDay()}
 function nowShamsi(){
@@ -494,6 +522,14 @@ function nowShamsi(){
   const[jy,jm,jd]=g2j(d.getFullYear(),d.getMonth()+1,d.getDate());
   return jy+'/'+pad2(jm)+'/'+pad2(jd);
 }
+function shamsiDateTimeISO(dateText,timeText){
+  if(!dateText)return null;
+  const base=shamsiToTimestamp(dateText);
+  if(!base)return null;
+  const parts=String(timeText||'00:00').split(':').map(Number);
+  return new Date(base+(parts[0]||0)*3600000+(parts[1]||0)*60000).toISOString();
+}
+
 function displayDate(s){
   if(!s)return'—';
   const p=String(s).split('/');
@@ -566,6 +602,7 @@ function defaultDB(){
       address:'تهران، خیابان آزادی، پلاک ۱۲۰',theme:'light'
     },
     users:[],
+    courseCategories:[],
     teachers:[
       {id:1,name:'دکتر فرزام فرهمندنیا',spec:'زیست‌شناسی کنکور',bio:'مدرس تخصصی زیست‌شناسی با ۱۲ سال سابقه.',image:''},
       {id:2,name:'مهندس هادیان فرد',spec:'شیمی کنکور',bio:'مدرس رتبه‌های برتر با سابقه ۱۴ سال.',image:''},
@@ -646,29 +683,153 @@ function defaultDB(){
    ================================================================ */
 const DB={
   data:null,
-  load(){
-    try{
-      const raw=localStorage.getItem(CONFIG.DB_KEY);
-      if(raw){this.data=this._merge(JSON.parse(raw));return this.data}
-    }catch(e){}
-    this.data=defaultDB();this.save(true);return this.data;
+  snapshot:new Map(),
+  assetSnapshot:new Map(),
+  rowOwners:new Map(),
+  saveQueue:Promise.resolve(),
+  ready:false,
+  async load(){
+    const base=defaultDB();
+    ['users','teachers','packages','courseCategories','courses','books','exams','examSchedules','onlineClasses','blogPosts','faqs','orders','enrollments','examResults','examAttempts','supportTickets','notifications','walletTransactions','auditLogs'].forEach(k=>base[k]=[]);
+    base.completedSessions={};
+    this.data=base;this.snapshot.clear();this.assetSnapshot.clear();this.rowOwners.clear();
+    const {data:records,error}=await supabaseClient.from('lms_records').select('collection,record_key,owner_id,payload');
+    if(error)throw error;
+    let profiles=[];
+    if(currentUser){
+      const {data:profileRows,error:profileError}=await supabaseClient.from('profiles').select('id,email,username,full_name,role,grade,major,is_active');
+      if(profileError)throw profileError;profiles=profileRows||[];
+    }
+    this.data.users=(profiles||[]).map(x=>({id:x.id,email:x.email,username:x.username,name:x.full_name,role:x.role,grade:x.grade||'—',major:x.major||'—',isActive:x.is_active!==false}));
+    const profileById=new Map(this.data.users.map(x=>[x.id,x]));
+    if((records||[]).some(row=>row.collection==='leagues'))this.data.leagues=[];
+    (records||[]).forEach(row=>{
+      this.snapshot.set(row.collection+':'+row.record_key,stableStringify(row.payload));
+      if(row.owner_id)this.rowOwners.set(row.collection+':'+row.record_key,row.owner_id);
+      if(row.collection==='settings')this.data.settings=row.payload||this.data.settings;
+      else if(row.collection==='completedSessions')Object.assign(this.data.completedSessions,row.payload||{});
+      else if(Array.isArray(this.data[row.collection]))this.data[row.collection].push(row.payload);
+      if(row.collection==='orders'&&row.owner_id){const u=profileById.get(row.owner_id);if(u&&row.payload)row.payload.username=row.payload.username||u.username;}
+    });
+    // Lesson media and session content are stored separately and returned only
+    // when the current user owns the course or a full-access package.
+    if(currentUser){
+      const {data:assets,error:assetError}=await supabaseClient.from('course_contents').select('course_key,content');
+      if(assetError)throw assetError;
+      const assetMap=new Map((assets||[]).map(a=>[String(a.course_key),a.content||{}]));
+      (assets||[]).forEach(a=>this.assetSnapshot.set(String(a.course_key),stableStringify(a.content||{})));
+      this.data.courses.forEach(c=>{const content=assetMap.get(String(c.id));c.chapters=content&&Array.isArray(content.chapters)?content.chapters:[];});
+    }else{
+      this.data.courses.forEach(c=>{c.chapters=[];});
+    }
+    if(currentUser){
+      const {data:attempts,error:attemptError}=await supabaseClient.from('exam_attempts').select('*');
+      if(attemptError)throw attemptError;
+      this.data.examAttempts=(attempts||[]).map(a=>({id:a.id,username:profileById.get(a.user_id)?.username||'',examId:a.exam_key,isMakeup:a.is_makeup,status:a.status,startedAt:a.started_at,serverDeadline:a.deadline,answers:a.answers||{},flagged:a.flagged||{},qIdx:a.current_index||0,remainingSeconds:a.remaining_seconds}));
+      const {data:results,error:resultError}=await supabaseClient.from('exam_results').select('*').order('created_at',{ascending:false});
+      if(resultError)throw resultError;
+      this.data.examResults=(results||[]).map(r=>({id:r.id,username:profileById.get(r.user_id)?.username||'',examId:r.exam_key,examTitle:r.exam_title,correct:r.correct_count,wrong:r.wrong_count,empty:r.empty_count,pct:Number(r.pct),percentile:null,rank:null,date:r.jalali_date||nowShamsi(),answers:r.answers||{},isMakeup:r.is_makeup,isEstimated:false}));
+    }
+    if(currentUser&&currentUser.role==='admin'){
+      const {data:keys,error:keyError}=await supabaseClient.from('exam_answer_keys').select('exam_key,answer_map,explanations');
+      if(keyError)throw keyError;
+      const keyMap=new Map((keys||[]).map(k=>[String(k.exam_key),k]));
+      this.data.exams.forEach(ex=>{
+        const k=keyMap.get(String(ex.id));if(!k)return;
+        (ex.questions||[]).forEach(q=>{
+          if(Object.prototype.hasOwnProperty.call(k.answer_map||{},String(q.id)))q.correct=Number(k.answer_map[String(q.id)]);
+          if(k.explanations&&k.explanations[String(q.id)])q.explanation=k.explanations[String(q.id)];
+        });
+      });
+    }
+    this.ready=true;
+    return this.data;
   },
   save(silent){
-    try{localStorage.setItem(CONFIG.DB_KEY,JSON.stringify(this.data))}
-    catch(e){toast('حافظه پر است.','warn')}
-  },
-  _merge(parsed){
-    const def=defaultDB();
-    const out=Object.assign({},def,parsed);
-    out.settings=Object.assign({},def.settings,parsed.settings||{});
-    ['users','teachers','packages','courses','books','exams','examSchedules',
-     'onlineClasses','blogPosts','faqs','leagues','orders','enrollments',
-     'examResults','examAttempts','supportTickets','notifications',
-     'walletTransactions','auditLogs'].forEach(k=>{
-      if(!Array.isArray(out[k]))out[k]=def[k]||[];
+    if(!this.ready||!supabaseClient)return Promise.resolve(false);
+    const task=this.saveQueue.then(()=>this.persistChanges());
+    this.saveQueue=task.catch(err=>{console.error('Cloud save failed:',err);});
+    return task.then(()=>true).catch(err=>{
+      console.error('Cloud save failed:',err);
+      if(!silent)toast('ذخیره در پایگاه داده ناموفق بود: '+(err.message||'خطای اتصال'),'error');
+      return false;
     });
-    if(typeof out.completedSessions!=='object'||out.completedSessions===null)out.completedSessions={};
-    return out;
+  },
+  async persistChanges(){
+    const isAdmin=!!(currentUser&&currentUser.role==='admin');
+    const nextKeys=new Set();
+    const collections=[...PUBLIC_COLLECTIONS,...PRIVATE_COLLECTIONS];
+    for(const collection of collections){
+      let items=[];
+      if(collection==='settings')items=[{id:'main',...this.data.settings}];
+      else if(collection==='completedSessions'){
+        const groups={};Object.entries(this.data.completedSessions||{}).forEach(([k,v])=>{const username=k.split(':')[0];(groups[username]||(groups[username]={}))[k]=v;});
+        items=Object.entries(groups).map(([username,payload])=>({id:username,username,_payload:payload}));
+      }
+      else items=Array.isArray(this.data[collection])?this.data[collection]:[];
+      for(const item of items){
+        const key=String(item.id??item.username??'main');
+        const mapKey=collection+':'+key;nextKeys.add(mapKey);
+        const payload=collection==='settings'?Object.fromEntries(Object.entries(item).filter(([k])=>k!=='id')):
+          collection==='completedSessions'?item._payload:item;
+        const publicPayload=collection==='courses'?{...payload,chapters:[],sessionCount:(payload.chapters||[]).reduce((n,ch)=>n+(ch.sessions||[]).length,0)}:payload;
+        const json=stableStringify(publicPayload);
+        const assetJson=collection==='courses'?stableStringify({chapters:payload.chapters||[]}):null;
+        const assetChanged=collection==='courses'&&isAdmin&&this.assetSnapshot.get(key)!==assetJson;
+        if(this.snapshot.get(mapKey)===json&&!assetChanged)continue;
+        let ownerId=null;
+        if(PRIVATE_COLLECTIONS.includes(collection)){
+          ownerId=this.rowOwners.get(mapKey)||null;
+          const userName=payload.username||payload.actor||item.username||'';
+          if(!ownerId&&currentUser&&(!userName||userName===currentUser.username))ownerId=currentUser.id;
+          if(!ownerId&&userName){const u=this.data.users.find(x=>x.username===userName);if(u)ownerId=u.id;}
+          if(!ownerId&&!isAdmin)ownerId=currentUser?.id||null;
+          if(!ownerId)continue;
+        }
+        if(PRIVATE_COLLECTIONS.includes(collection)&&!isAdmin&&!STUDENT_WRITABLE_COLLECTIONS.includes(collection))continue;
+        let storedPayload=collection==='courses'?publicPayload:payload;
+        if(collection==='courses'&&isAdmin){
+          const {error:contentErr}=await supabaseClient.from('course_contents').upsert({course_key:key,content:{chapters:payload.chapters||[]}},{onConflict:'course_key'});
+          if(contentErr)throw contentErr;
+          this.assetSnapshot.set(key,assetJson);
+        }
+        if(collection==='exams'&&isAdmin){
+          const answers={},explanations={};
+          storedPayload={...payload,questions:(payload.questions||[]).map(q=>{
+            if(q.correct!==undefined)answers[String(q.id)]=Number(q.correct);
+            if(q.explanation)explanations[String(q.id)]=String(q.explanation);
+            const clean={...q};delete clean.correct;delete clean.explanation;return clean;
+          })};
+          const {error:keyErr}=await supabaseClient.from('exam_answer_keys').upsert({exam_key:key,answer_map:answers,explanations},{onConflict:'exam_key'});
+          if(keyErr)throw keyErr;
+        }
+        const {error}=await supabaseClient.from('lms_records').upsert({collection,record_key:key,owner_id:ownerId,payload:storedPayload},{onConflict:'collection,record_key'});
+        if(error)throw error;
+        this.snapshot.set(mapKey,json);
+        if(ownerId)this.rowOwners.set(mapKey,ownerId);
+      }
+    }
+    for(const oldKey of [...this.snapshot.keys()]){
+      if(nextKeys.has(oldKey))continue;
+      const [collection,...parts]=oldKey.split(':');
+      if(!collections.includes(collection))continue;
+      if(PRIVATE_COLLECTIONS.includes(collection)&&!isAdmin&&!STUDENT_WRITABLE_COLLECTIONS.includes(collection))continue;
+      const recordKey=parts.join(':');
+      const {error}=await supabaseClient.from('lms_records').delete().eq('collection',collection).eq('record_key',recordKey);
+      if(error)throw error;
+      if(collection==='courses'){
+        const {error:assetDeleteError}=await supabaseClient.from('course_contents').delete().eq('course_key',recordKey);
+        if(assetDeleteError)throw assetDeleteError;
+        this.assetSnapshot.delete(recordKey);
+      }
+      this.snapshot.delete(oldKey);this.rowOwners.delete(oldKey);
+    }
+    if(isAdmin){
+      for(const u of this.data.users){
+        const {error}=await supabaseClient.from('profiles').update({username:u.username,full_name:u.name,role:u.role,grade:u.grade,major:u.major,is_active:u.isActive!==false}).eq('id',u.id);
+        if(error)throw error;
+      }
+    }
   }
 };
 
@@ -680,10 +841,12 @@ let activeTab='home';
 let studentTab='overview';
 let adminTab='dashboard';
 let cart=[];
-let courseFilter={q:'',grade:'همه',major:'همه'};
+let courseFilter={q:'',grade:'همه',major:'همه',category:'همه'};
 let selectedCourseId=101;
 let selectedSessionId=1;
-let exam={active:false,examId:null,qIdx:0,answers:{},flagged:{},secLeft:0,timer:null,isMakeup:false};
+let courseContentDraft=[];
+let courseContentCourseId=null;
+let exam={active:false,examId:null,attemptId:null,qIdx:0,answers:{},flagged:{},secLeft:0,timer:null,isMakeup:false,lastSaved:0};
 let payState={otp:null,secLeft:120,timer:null};
 
 /* ================================================================
@@ -693,12 +856,10 @@ function toggleTheme(){
   const cur=document.documentElement.getAttribute('data-theme')||'light';
   const next=cur==='light'?'dark':'light';
   document.documentElement.setAttribute('data-theme',next);
-  localStorage.setItem(CONFIG.THEME_KEY,next);
   $('theme-toggle-btn').textContent=next==='dark'?'☀️':'🌙';
-  if(DB.data&&DB.data.settings){DB.data.settings.theme=next;DB.save(true)}
 }
 function applyTheme(){
-  const saved=localStorage.getItem(CONFIG.THEME_KEY)||(DB.data&&DB.data.settings&&DB.data.settings.theme)||'light';
+  const saved=(DB.data&&DB.data.settings&&DB.data.settings.theme)||'light';
   document.documentElement.setAttribute('data-theme',saved);
   const b=$('theme-toggle-btn');if(b)b.textContent=saved==='dark'?'☀️':'🌙';
 }
@@ -719,95 +880,52 @@ function toast(msg,type){
    AUDIT
    ================================================================ */
 function logAudit(actor,action){
-  DB.data.auditLogs.unshift({time:toFa(new Date().toLocaleTimeString('fa-IR')),date:nowShamsi(),actor:actor||(currentUser?currentUser.username:'guest'),action:String(action||'')});
+  if(!DB.data)return;
+  DB.data.auditLogs.unshift({id:uid(),time:toFa(new Date().toLocaleTimeString('fa-IR')),date:nowShamsi(),actor:actor||(currentUser?currentUser.username:'guest'),username:currentUser?currentUser.username:'',action:String(action||'')});
   if(DB.data.auditLogs.length>300)DB.data.auditLogs.length=300;
 }
 
 /* ================================================================
    AUTH
    ================================================================ */
-async function ensureDefaultUsers(){
-  if(!DB.data.users.length){
-    DB.data.users=[
-      {username:'admin',passHash:await sha256('ChitChi@1405'),name:'مدیر کل سامانه',role:'admin',grade:'—',major:'—'},
-      {username:'student',passHash:await sha256('1234'),name:'آرتا رضایی',role:'student',grade:'کنکور',major:'تجربی'}
-    ];
-    logAudit('system','ایجاد حساب‌های پیش‌فرض');
-    DB.save(true);
-  }
+async function fetchCurrentProfile(authUser){
+  if(!authUser)return null;
+  const {data,error}=await supabaseClient.from('profiles').select('id,email,username,full_name,role,grade,major,is_active').eq('id',authUser.id).single();
+  if(error)throw error;
+  if(data.is_active===false)throw new Error('این حساب توسط مدیر غیرفعال شده است.');
+  return {id:data.id,email:data.email,username:data.username,name:data.full_name,role:data.role,grade:data.grade||'—',major:data.major||'—',isActive:data.is_active!==false};
 }
-function restoreSession(){
-  try{
-    const u=sessionStorage.getItem(CONFIG.SESSION_KEY);
-    if(u){const user=DB.data.users.find(x=>x.username===u);if(user)currentUser=user}
-  }catch(e){}
+async function restoreSession(){
+  const {data,error}=await supabaseClient.auth.getSession();if(error)throw error;
+  if(data.session)currentUser=await fetchCurrentProfile(data.session.user);
 }
-function saveSession(){
-  try{
-    if(currentUser)sessionStorage.setItem(CONFIG.SESSION_KEY,currentUser.username);
-    else sessionStorage.removeItem(CONFIG.SESSION_KEY);
-  }catch(e){}
-}
-function updateHeaderAuth(){
-  const area=$('header-auth'),note=$('top-auth-note');
-  if(!currentUser){
-    area.innerHTML='<button class="btn btn-primary" onclick="openAuthModal(\'login\')">ورود / ثبت‌نام</button>';
-    if(note)note.textContent='برای دسترسی به پنل وارد شوید';
-  }else{
-    const panelLabel=currentUser.role==='admin'?'پنل مدیریت':'پنل کاربری';
-    area.innerHTML=
-      '<span style="font-size:12.5px;font-weight:700;color:var(--primary)">👤 '+esc(currentUser.name)+'</span>'+
-      '<button class="btn btn-outline btn-sm" onclick="openPanel()">'+panelLabel+'</button>'+
-      '<button class="btn btn-dark btn-sm" onclick="openCart()">سبد خرید <span class="cart-count">'+cart.length+'</span></button>'+
-      '<button class="btn btn-danger btn-sm" onclick="doLogout()">خروج</button>';
-    if(note)note.textContent='نشست امن فعال • نقش: '+(currentUser.role==='admin'?'مدیر':'دانش‌آموز');
-  }
-}
-function openAuthModal(mode,reason){
-  switchAuthTab(mode||'login');
-  const r=$('auth-reason');
-  if(reason){r.textContent=reason;r.classList.remove('hidden')}else r.classList.add('hidden');
-  $('auth-modal').classList.remove('hidden');
-  setTimeout(()=>{const u=$('login-user');if(u)u.focus()},100);
-}
-function switchAuthTab(mode){
-  const isL=mode==='login';
-  $('login-form').classList.toggle('hidden',!isL);
-  $('register-form').classList.toggle('hidden',isL);
-  $('auth-tab-login').className='btn btn-sm '+(isL?'btn-primary':'');
-  $('auth-tab-register').className='btn btn-sm '+(isL?'':'btn-primary');
-}
+function saveSession(){}
 async function doLogin(e){
   e.preventDefault();
-  const u=$('login-user').value.trim(),p=$('login-pass').value;
-  const h=await sha256(p);
-  const user=DB.data.users.find(x=>x.username===u&&x.passHash===h);
-  if(!user){logAudit(u,'تلاش ناموفق ورود');DB.save();toast('نام کاربری یا رمز نادرست است.','error');return}
-  currentUser=user;saveSession();
-  logAudit(user.username,'ورود موفق');DB.save();
-  closeModal('auth-modal');updateHeaderAuth();renderView();
-  toast('خوش آمدید '+user.name);
-  $('login-form').reset();
+  const email=$('login-user').value.trim(),password=$('login-pass').value;
+  const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
+  if(error){toast('ورود ناموفق بود. ایمیل و رمز را بررسی کنید.','error');return;}
+  try{currentUser=await fetchCurrentProfile(data.user);await DB.load();logAudit(currentUser.username,'ورود موفق');DB.save(true);}
+  catch(err){await supabaseClient.auth.signOut();currentUser=null;toast(err.message||'اطلاعات حساب قابل دریافت نیست.','error');return;}
+  closeModal('auth-modal');updateHeaderAuth();renderView();toast('خوش آمدید '+currentUser.name);$('login-form').reset();
 }
 async function doRegister(e){
   e.preventDefault();
-  const name=$('reg-name').value.trim(),u=$('reg-user').value.trim(),p=$('reg-pass').value;
+  const name=$('reg-name').value.trim(),u=$('reg-user').value.trim(),email=$('reg-email').value.trim().toLowerCase(),p=$('reg-pass').value;
   const grade=$('reg-grade').value,major=$('reg-major').value;
-  if(!/^[a-zA-Z0-9_.-]{3,30}$/.test(u)){toast('نام کاربری نامعتبر','error');return}
-  if(DB.data.users.some(x=>x.username===u)){toast('نام کاربری تکراری','error');return}
-  const nu={username:u,passHash:await sha256(p),name,role:'student',grade,major};
-  DB.data.users.push(nu);
-  logAudit(u,'ثبت‌نام دانش‌آموز');DB.save();
-  currentUser=nu;saveSession();
-  closeModal('auth-modal');updateHeaderAuth();renderView();
-  toast('حساب ایجاد شد');
-  $('register-form').reset();
+  if(!/^[a-zA-Z0-9_.-]{3,30}$/.test(u)){toast('نام کاربری نامعتبر است','error');return;}
+  if(!email||!email.includes('@')){toast('ایمیل معتبر وارد کنید','error');return;}
+  const {data,error}=await supabaseClient.auth.signUp({email,password:p,options:{data:{username:u,full_name:name,grade,major}}});
+  if(error){toast('ثبت‌نام ناموفق بود: '+error.message,'error');return;}
+  if(!data.session){closeModal('auth-modal');toast('حساب ایجاد شد؛ ایمیل را برای تأیید بررسی کنید.');$('register-form').reset();return;}
+  currentUser=await fetchCurrentProfile(data.user);await DB.load();
+  closeModal('auth-modal');updateHeaderAuth();renderView();toast('حساب ایجاد شد');$('register-form').reset();
 }
-function doLogout(){
+async function doLogout(){
   if(currentUser)logAudit(currentUser.username,'خروج');
-  DB.save();currentUser=null;cart=[];saveSession();
-  if(exam.timer){clearInterval(exam.timer);exam.timer=null}
-  exam.active=false;
+  await DB.save(true);await supabaseClient.auth.signOut();currentUser=null;cart=[];
+  await DB.load();
+  if(exam.timer){clearInterval(exam.timer);exam.timer=null}exam.active=false;
   updateHeaderAuth();go('home');toast('خارج شدید');
 }
 
@@ -858,6 +976,9 @@ function getItem(type,id){
   const col=type==='package'?DB.data.packages:type==='course'?DB.data.courses:type==='book'?DB.data.books:type==='exam'?DB.data.exams:[];
   return col.find(x=>x.id===Number(id));
 }
+function getCourseCategory(id){return DB.data.courseCategories.find(x=>String(x.id)===String(id))||null;}
+function courseCategoryName(course){const c=getCourseCategory(course.categoryId);return c?c.name:(course.category||'بدون دسته‌بندی');}
+
 function getSessions(course){
   const out=[];
   (course.chapters||[]).forEach(ch=>(ch.sessions||[]).forEach(s=>out.push({chapterId:ch.id,chapterTitle:ch.title,...s})));
@@ -869,12 +990,11 @@ function hasAccess(type,id){
   const item=getItem(type,id);
   return DB.data.enrollments.some(e=>{
     if(e.username!==currentUser.username)return false;
-    if(e.type===type&&e.itemId===Number(id))return true;
-    if(e.type==='package'&&(type==='course'||type==='exam'||type==='book')&&item){
-      const pkg=DB.data.packages.find(p=>p.id===e.itemId);
+    if(e.type===type&&Number(e.itemId)===Number(id))return true;
+    if(e.type==='package'&&(type==='course'||type==='exam')&&item){
+      const pkg=DB.data.packages.find(p=>Number(p.id)===Number(e.itemId));
       if(!pkg)return false;
-      const grades=pkg.includesGrades||[pkg.grade];
-      return grades.includes(item.grade)&&(pkg.major==='همه'||pkg.major===item.major);
+      return type==='course'?pkg.includesAllCourses!==false:pkg.includesAllExams!==false;
     }
     return false;
   });
@@ -885,8 +1005,8 @@ function notify(title,body){
 }
 function examWindowStatus(ex){
   const now=Date.now();
-  const start=ex.startDate?shamsiToTimestamp(ex.startDate):0;
-  const end=ex.endDate?shamsiToTimestamp(ex.endDate)+(ex.endTime?parseInt(ex.endTime.split(':')[0])*3600000+parseInt(ex.endTime.split(':')[1])*60000:86399999):Infinity;
+  const start=ex.startAt?new Date(ex.startAt).getTime():(ex.startDate?shamsiToTimestamp(ex.startDate):0);
+  const end=ex.endAt?new Date(ex.endAt).getTime():(ex.endDate?shamsiToTimestamp(ex.endDate)+(ex.endTime?parseInt(ex.endTime.split(':')[0])*3600000+parseInt(ex.endTime.split(':')[1])*60000:86399999):Infinity);
   if(now<start)return{status:'upcoming',start,end};
   if(now>end)return{status:'closed',start,end};
   return{status:'open',start,end};
@@ -1017,7 +1137,8 @@ function packageCard(p){
       <span class="pill-l">${esc(p.grade)} • ${esc(p.major)}</span></div>
     <div class="card-body">
       <h3 class="card-title">${esc(p.title)}</h3>
-      <p class="card-meta">${esc(p.desc)}</p>
+      <p class="card-meta">${esc(p.desc||'دسترسی کامل به همه دوره‌ها و آزمون‌های سامانه')}</p>
+      <div class="tag-row"><span class="badge badge-green">همه دوره‌ها</span><span class="badge badge-info">همه آزمون‌ها</span></div>
       ${p.multiYear?'<div style="margin-bottom:8px"><span class="badge badge-gold">🎯 چندساله</span></div>':''}
       <ul class="feat-list">${(p.features||[]).map(f=>`<li>${esc(f)}</li>`).join('')}</ul>
       ${p.couponCode&&rem>0?`<div class="coupon-hint">کد تخفیف: <strong class="mono">${esc(p.couponCode)}</strong> (${toFa(p.couponPercent)}٪)</div>`:''}
@@ -1033,12 +1154,11 @@ function courseCard(c){
   const ss=getSessions(c);
   return `<article class="card">
     <div class="card-cover"><img src="${getCover('course',c)}" alt="${esc(c.title)}" loading="lazy"/>
-      ${c.category?`<span class="pill-r">${esc(c.category)}</span>`:''}
+      ${`<span class="pill-r">${esc(courseCategoryName(c))}</span>`}
       <span class="pill-l">${esc(c.grade)}</span></div>
     <div class="card-body">
       <h3 class="card-title">${esc(c.title)}</h3>
-      <div class="card-meta">مدرس: ${esc(getTeacher(c.teacherId).name)} • ${toFa(ss.length)} جلسه</div>
-      ${c.startDate?`<div class="card-meta">شروع: ${displayDate(c.startDate)}</div>`:''}
+      <div class="card-meta">مدرس: ${esc(getTeacher(c.teacherId).name)} • ${toFa(ss.length||c.sessionCount||0)} جلسه</div>
       <div class="card-foot">
         <div class="price-row"><span class="price-now">${fmtPrice(c.price)}</span></div>
         ${inc?'<button class="btn btn-locked btn-block">✓ فعال</button>':`<button class="btn btn-primary btn-block" onclick="addToCart('course',${c.id})">افزودن</button>`}
@@ -1076,7 +1196,7 @@ function scheduleCard(s){
     <p class="card-meta">${esc(s.description||'')}</p>
     ${s.topics?`<div class="card-meta"><strong>مباحث:</strong> ${esc(s.topics)}</div>`:''}
     <div class="card-foot">
-      ${ex?`<button class="btn btn-primary btn-block" onclick="go('home');setTimeout(()=>openPanel(),300)">شرکت از پنل</button>`:'<span class="badge badge-amber">به‌زودی</span>'}
+      ${ex?`<button class="btn btn-primary btn-block" onclick="startExam(${Number(ex.id)},false)">ورود مستقیم به آزمون</button>`:'<span class="badge badge-amber">آزمون تعیین نشده</span>'}
     </div>
   </div></article>`;
 }
@@ -1091,7 +1211,7 @@ function viewHome(){
     <div class="hero-content">
       <span class="hero-seal">🎓 مجوز رسمی آموزش الکترونیکی</span>
       <h1>${esc(DB.data.settings.name)}</h1>
-      <p>پلتفرم آکادمیک ارائه پکیج‌های اشتراک جامع، دوره‌های ویدیویی، آزمون‌های آنلاین، کتاب‌ها و گزارش‌های تحلیلی دقیق.</p>
+      <p>پلتفرم آکادمیک ارائه پکیج‌های اشتراک جامع، دوره‌های آموزشی دسته‌بندی‌شده، آزمون‌های آنلاین، کتاب‌ها و گزارش‌های تحلیلی دقیق.</p>
       <div class="hero-actions">
         <button class="btn btn-gold btn-lg" onclick="go('packages')">مشاهده پکیج‌ها</button>
         <button class="btn btn-lg" style="background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.28)" onclick="go('courses')">دوره‌ها</button>
@@ -1126,16 +1246,18 @@ function viewPackages(){
 }
 function viewCourses(){
   const list=DB.data.courses.filter(c=>{
-    const mq=!courseFilter.q||c.title.includes(courseFilter.q)||getTeacher(c.teacherId).name.includes(courseFilter.q);
+    const mq=!courseFilter.q||c.title.includes(courseFilter.q)||getTeacher(c.teacherId).name.includes(courseFilter.q)||courseCategoryName(c).includes(courseFilter.q);
     const mg=courseFilter.grade==='همه'||c.grade===courseFilter.grade;
     const mm=courseFilter.major==='همه'||c.major===courseFilter.major;
-    return mq&&mg&&mm;
+    const mc=courseFilter.category==='همه'||String(c.categoryId)===String(courseFilter.category);
+    return mq&&mg&&mm&&mc;
   });
   return `<div class="section-head"><div><h2 class="section-title">دوره‌های آموزشی</h2></div></div>
     <div class="filter-bar">
       <input id="course-search" class="input" placeholder="جستجو..." value="${esc(courseFilter.q)}" oninput="onCourseSearch(this)"/>
       <select class="input" onchange="courseFilter.grade=this.value;renderView()">${['همه'].concat(GRADES).map(g=>`<option ${courseFilter.grade===g?'selected':''}>${g}</option>`).join('')}</select>
       <select class="input" onchange="courseFilter.major=this.value;renderView()">${['همه'].concat(MAJORS).map(m=>`<option ${courseFilter.major===m?'selected':''}>${m}</option>`).join('')}</select>
+      <select class="input" onchange="courseFilter.category=this.value;renderView()"><option value="همه">همه دسته‌بندی‌ها</option>${DB.data.courseCategories.map(c=>`<option value="${c.id}" ${String(courseFilter.category||'همه')===String(c.id)?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
     </div>
     ${list.length?`<div class="grid-3">${list.map(courseCard).join('')}</div>`:'<div class="empty-state"><div class="icon">🔍</div><p>دوره‌ای یافت نشد</p></div>'}`;
 }
@@ -1143,10 +1265,11 @@ function onCourseSearch(el){
   courseFilter.q=el.value;
   const pos=el.selectionStart;
   const list=DB.data.courses.filter(c=>{
-    const mq=!courseFilter.q||c.title.includes(courseFilter.q)||getTeacher(c.teacherId).name.includes(courseFilter.q);
+    const mq=!courseFilter.q||c.title.includes(courseFilter.q)||getTeacher(c.teacherId).name.includes(courseFilter.q)||courseCategoryName(c).includes(courseFilter.q);
     const mg=courseFilter.grade==='همه'||c.grade===courseFilter.grade;
     const mm=courseFilter.major==='همه'||c.major===courseFilter.major;
-    return mq&&mg&&mm;
+    const mc=courseFilter.category==='همه'||String(c.categoryId)===String(courseFilter.category);
+    return mq&&mg&&mm&&mc;
   });
   const grid=document.querySelector('#view-container .grid-3, #view-container .empty-state');
   if(grid)grid.outerHTML=list.length?`<div class="grid-3">${list.map(courseCard).join('')}</div>`:'<div class="empty-state"><div class="icon">🔍</div><p>دوره‌ای یافت نشد</p></div>';
@@ -1259,7 +1382,7 @@ function viewAbout(){
   return `<div class="section-head"><h2 class="section-title">درباره ${esc(DB.data.settings.name)}</h2></div>
     <div class="panel">
       <p style="margin-bottom:12px;line-height:1.9">${esc(DB.data.settings.name)} یک سامانه جامع مدیریت یادگیری است.</p>
-      <p style="margin-bottom:12px;line-height:1.9"><strong>امنیت:</strong> رمزنگاری SHA-256، کنترل دسترسی نقش‌محور، Audit Log.</p>
+      <p style="margin-bottom:12px;line-height:1.9"><strong>امنیت:</strong> ورود امن با Supabase Auth، کنترل دسترسی نقش‌محور در پایگاه داده و تصحیح آزمون در سرور.</p>
       <p style="line-height:1.9"><strong>تماس:</strong> ${esc(DB.data.settings.phone)}</p>
     </div>`;
 }
@@ -1299,7 +1422,7 @@ function viewStudentPanel(){
     <div class="panel"><h3 style="margin-bottom:12px">آخرین کارنامه</h3>${myResults.slice(0,3).map(r=>`
       <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)">
         <span><strong>${esc(r.examTitle)}</strong> <span style="font-size:11px;color:var(--muted)">(${displayDate(r.date)})</span></span>
-        <div style="display:flex;align-items:center;gap:8px"><strong style="color:var(--primary)">${toFa(r.pct)}٪</strong><button class="btn btn-outline btn-sm" onclick="showReport(${r.id})">مشاهده</button></div>
+        <div style="display:flex;align-items:center;gap:8px"><strong style="color:var(--primary)">${toFa(r.pct)}٪</strong><button class="btn btn-outline btn-sm" onclick="showReport('${esc(r.id)}')">مشاهده</button></div>
       </div>`).join('')||'<p style="color:var(--muted)">هنوز کارنامه‌ای ندارید</p>'}</div>`;
   }
 
@@ -1338,7 +1461,7 @@ function viewStudentPanel(){
       ${myResults.length?myResults.map(r=>`
         <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)">
           <div><strong>${esc(r.examTitle)}</strong><div style="font-size:11px;color:var(--muted)">${displayDate(r.date)}</div></div>
-          <div style="display:flex;align-items:center;gap:8px"><strong style="color:var(--primary)">${toFa(r.pct)}٪</strong><button class="btn btn-outline btn-sm" onclick="showReport(${r.id})">کارنامه</button></div>
+          <div style="display:flex;align-items:center;gap:8px"><strong style="color:var(--primary)">${toFa(r.pct)}٪</strong><button class="btn btn-outline btn-sm" onclick="showReport('${esc(r.id)}')">کارنامه</button></div>
         </div>`).join(''):'<div class="empty-state"><div class="icon">📊</div><p>کارنامه‌ای ندارید</p></div>'}
     </div>`;
   }
@@ -1389,7 +1512,8 @@ function viewStudentPanel(){
           <div class="card-meta">مدرس: ${esc(getTeacher(c.teacherId).name)} • ${toFa(c.duration)} دقیقه</div>
           <p class="card-meta">${esc(c.description||'')}</p>
           <div class="card-foot">
-            ${c.meetingUrl?`<a class="btn btn-primary btn-block" href="${esc(c.meetingUrl)}" target="_blank">ورود به کلاس</a>`:'<button class="btn btn-locked btn-block">لینک به‌زودی</button>'}
+            ${c.meetingUrl?`<a class="btn btn-primary btn-block" href="${esc(c.meetingUrl)}" target="_blank" rel="noopener">ورود به کلاس</a>`:'<button class="btn btn-locked btn-block">لینک به‌زودی</button>'}
+            ${c.examId&&DB.data.exams.some(x=>Number(x.id)===Number(c.examId))?`<button class="btn btn-outline btn-block" onclick="startExam(${Number(c.examId)},false)">شرکت در آزمون این کلاس</button>`:''}
           </div>
         </div></article>`).join('')}</div>`:'<div class="empty-state"><div class="icon">🎥</div><p>کلاسی موجود نیست</p></div>'}
     </div>`;
@@ -1462,9 +1586,8 @@ function viewStudentPanel(){
     <h3 style="margin-bottom:14px">پروفایل و امنیت</h3>
     <form onsubmit="changePassword(event)" style="display:flex;flex-direction:column;gap:12px">
       <div class="form-group"><label>نام</label><input class="input" value="${esc(currentUser.name)}" disabled/></div>
-      <div class="form-group"><label>نام کاربری</label><input class="input mono" value="${esc(currentUser.username)}" disabled/></div>
-      <div class="form-group"><label>رمز فعلی</label><input id="cur-pass" type="password" class="input mono" required/></div>
-      <div class="form-group"><label>رمز جدید</label><input id="new-pass" type="password" class="input mono" minlength="4" required/></div>
+      <div class="form-group"><label>ایمیل</label><input class="input mono" value="${esc(currentUser.email||'')}" disabled/></div>
+      <div class="form-group"><label>رمز جدید</label><input id="new-pass" type="password" class="input mono" minlength="6" required/></div>
       <button type="submit" class="btn btn-primary">تغییر رمز</button>
     </form>
   </div>`;
@@ -1473,42 +1596,34 @@ function viewStudentPanel(){
 /* ================================================================
    EXAM ENGINE
    ================================================================ */
-function startExam(examId,isMakeup){
-  if(!currentUser){openAuthModal('login','ابتدا وارد شوید');return}
-  if(exam.active){toast('آزمون دیگری در حال انجام است','warn');return}
-  if(!hasAccess('exam',examId)){toast('دسترسی ندارید','error');return}
-  const ex=DB.data.exams.find(x=>x.id===examId);
-  if(!ex||!ex.questions.length){toast('آزمون سؤالی ندارد','error');return}
-  if(!isExamOpen(ex)){toast('زمان شرکت در این آزمون به پایان رسیده یا هنوز باز نشده','error');return}
-  const savedKey=CONFIG.EXAM_KEY+currentUser.username+'_'+examId+'_'+(isMakeup?'m':'n');
-  const saved=localStorage.getItem(savedKey);
-  let restored=false;
-  if(saved){
-    try{
-      const s=JSON.parse(saved);
-      if(s&&s.secLeft>0){
-        exam={active:true,examId,qIdx:s.qIdx||0,answers:s.answers||{},flagged:s.flagged||{},secLeft:s.secLeft,timer:null,isMakeup};
-        restored=true;toast('آزمون از جایی که رها کردید ادامه یافت');
-      }
-    }catch(e){}
-  }
-  if(!restored){exam={active:true,examId,qIdx:0,answers:{},flagged:{},secLeft:ex.duration*60,timer:null,isMakeup}}
-  const existingAttempt=DB.data.examAttempts.find(a=>a.username===currentUser.username&&a.examId===examId&&a.isMakeup===isMakeup&&a.status==='in_progress');
-  if(!existingAttempt){
-    DB.data.examAttempts.unshift({id:uid(),username:currentUser.username,examId,isMakeup,startedAt:new Date().toISOString(),serverDeadline:new Date(Date.now()+ex.duration*60000).toISOString(),status:'in_progress'});
-    DB.save();
-  }
+async function startExam(examId,isMakeup){
+  if(!currentUser){openAuthModal('login','ابتدا وارد شوید');return;}
+  if(exam.active){toast('آزمون دیگری در حال انجام است','warn');return;}
+  if(!hasAccess('exam',examId)){toast('برای شرکت در آزمون باید پکیج فعال داشته باشید.','error');return;}
+  const ex=DB.data.exams.find(x=>Number(x.id)===Number(examId));
+  if(!ex||!ex.questions||!ex.questions.length){toast('آزمون هنوز سؤال ندارد.','error');return;}
+  if(!isExamOpen(ex)){toast('زمان شرکت در این آزمون به پایان رسیده یا هنوز باز نشده است.','error');return;}
+  const {data:attempt,error}=await supabaseClient.rpc('start_exam_attempt',{p_exam_key:String(examId),p_is_makeup:!!isMakeup});
+  if(error){toast('شروع آزمون ناموفق بود: '+error.message,'error');return;}
+  const a=Array.isArray(attempt)?attempt[0]:attempt;
+  const deadline=a.deadline?new Date(a.deadline).getTime():Date.now()+ex.duration*60000;
+  exam={active:true,examId,attemptId:a.id,qIdx:Number(a.current_index||0),answers:a.answers||{},flagged:a.flagged||{},secLeft:Math.max(1,Math.ceil((deadline-Date.now())/1000)),timer:null,isMakeup,lastSaved:0};
   exam.timer=setInterval(()=>{
     exam.secLeft=Math.max(0,exam.secLeft-1);
-    const el=$('exam-timer');
-    if(el)el.textContent=pad2(Math.floor(exam.secLeft/60))+':'+pad2(exam.secLeft%60);
-    try{localStorage.setItem(savedKey,JSON.stringify({qIdx:exam.qIdx,answers:exam.answers,flagged:exam.flagged,secLeft:exam.secLeft}))}catch(e){}
+    const el=$('exam-timer');if(el)el.textContent=pad2(Math.floor(exam.secLeft/60))+':'+pad2(exam.secLeft%60);
+    if(Date.now()-exam.lastSaved>8000)saveExamProgress();
     if(exam.secLeft===0)finishExam();
   },1000);
   renderView();
 }
+async function saveExamProgress(){
+  if(!exam.active||!exam.attemptId||!supabaseClient)return;
+  exam.lastSaved=Date.now();
+  const {error}=await supabaseClient.rpc('save_exam_progress',{p_attempt_id:exam.attemptId,p_answers:exam.answers,p_flagged:exam.flagged,p_current_index:exam.qIdx,p_remaining_seconds:exam.secLeft});
+  if(error)console.warn('Exam progress save:',error.message);
+}
 function renderExamRunner(){
-  const ex=DB.data.exams.find(x=>x.id===exam.examId);
+  const ex=DB.data.exams.find(x=>String(x.id)===String(exam.examId));
   if(!ex){exam.active=false;return '<div class="empty-state"><p>آزمون یافت نشد</p></div>'}
   const q=ex.questions[exam.qIdx];
   if(!q){exam.qIdx=0;return renderExamRunner()}
@@ -1528,20 +1643,20 @@ function renderExamRunner(){
         ${q.options.map((opt,idx)=>`
           <label class="opt-row ${selected===idx?'selected':''}" onclick="selectOption(${q.id},${idx})">
             <input type="radio" name="opt" ${selected===idx?'checked':''} style="pointer-events:none"/>
-            <span>${esc(opt)}</span>
+            <span class="opt-letter">${['A','B','C','D'][idx]||String(idx+1)}</span><span>${esc(opt)}</span>
           </label>`).join('')}
         <div style="font-size:11px;color:var(--muted);margin-top:4px">برای لغو انتخاب، دوباره روی گزینه کلیک کنید</div>
         <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:12px">
-          <button class="btn btn-sm" onclick="exam.qIdx=Math.max(0,exam.qIdx-1);renderView()">قبلی</button>
-          <button class="btn btn-outline btn-sm" onclick="exam.flagged[${q.id}]=!exam.flagged[${q.id}];renderView()">${exam.flagged[q.id]?'حذف علامت':'علامت'}</button>
-          <button class="btn btn-primary btn-sm" onclick="exam.qIdx=Math.min(${ex.questions.length-1},exam.qIdx+1);renderView()">بعدی</button>
+          <button class="btn btn-sm" onclick="exam.qIdx=Math.max(0,exam.qIdx-1);saveExamProgress();renderView()">قبلی</button>
+          <button class="btn btn-outline btn-sm" onclick="exam.flagged[${q.id}]=!exam.flagged[${q.id}];saveExamProgress();renderView()">${exam.flagged[q.id]?'حذف علامت':'علامت'}</button>
+          <button class="btn btn-primary btn-sm" onclick="exam.qIdx=Math.min(${ex.questions.length-1},exam.qIdx+1);saveExamProgress();renderView()">بعدی</button>
         </div>
       </div>
       <div class="panel" style="margin:0">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><strong style="font-size:12px">پاسخ‌برگ</strong></div>
         <div class="q-grid">${ex.questions.map((qq,idx)=>{
           const cls=(exam.flagged[qq.id]?'flagged ':(exam.answers[qq.id]!==undefined?'answered ':''))+(idx===exam.qIdx?'current':'');
-          return `<button class="q-dot ${cls}" onclick="exam.qIdx=${idx};renderView()">${toFa(idx+1)}</button>`;
+          return `<button class="q-dot ${cls}" onclick="exam.qIdx=${idx};saveExamProgress();renderView()">${toFa(idx+1)}</button>`;
         }).join('')}</div>
         <div class="divider"></div>
         <div style="font-size:11.5px;color:var(--muted)">پاسخ‌دهی: ${toFa(Object.keys(exam.answers).length)} / ${toFa(ex.questions.length)}</div>
@@ -1552,43 +1667,28 @@ function renderExamRunner(){
 function selectOption(qid,idx){
   if(exam.answers[qid]===idx)delete exam.answers[qid];
   else exam.answers[qid]=idx;
-  renderView();
+  saveExamProgress();renderView();
 }
-function finishExam(){
-  if(!exam.active)return;
-  const ex=DB.data.exams.find(x=>x.id===exam.examId);
-  if(!ex){exam.active=false;return}
+async function finishExam(){
+  if(!exam.active||!exam.attemptId)return;
+  const activeAttemptId=exam.attemptId;
   exam.active=false;
-  if(exam.timer){clearInterval(exam.timer);exam.timer=null}
-  let correct=0,wrong=0,empty=0;
-  ex.questions.forEach(q=>{
-    const a=exam.answers[q.id];
-    if(a===undefined)empty++;
-    else if(a===q.correct)correct++;
-    else wrong++;
-  });
-  const rawPct=((correct*3-wrong)/(ex.questions.length*3))*100;
-  const pct=Math.max(0,Number(rawPct.toFixed(1)));
-  const existingResults=DB.data.examResults.filter(r=>r.examId===ex.id&&!r.isMakeup);
-  const allPercents=existingResults.map(r=>r.pct).concat([pct]);
-  let percentile=null;
-  if(allPercents.length>=3){const below=allPercents.filter(p=>p<pct).length;percentile=(below/allPercents.length)*100}
-  const rank=existingResults.length?existingResults.filter(r=>r.pct>pct).length+1:1;
-  const res={id:uid(),username:currentUser.username,examId:ex.id,examTitle:ex.title,correct,wrong,empty,pct,percentile,rank,date:nowShamsi(),answers:Object.assign({},exam.answers),isMakeup:exam.isMakeup,isEstimated:allPercents.length<3};
-  DB.data.examResults.unshift(res);
-  const attempt=DB.data.examAttempts.find(a=>a.username===currentUser.username&&a.examId===ex.id&&a.status==='in_progress');
-  if(attempt){attempt.status='submitted';attempt.submittedAt=new Date().toISOString();attempt.pct=pct}
-  logAudit(currentUser.username,'اتمام آزمون '+ex.title+' ('+pct+'%)');
-  notify('نتیجه آزمون','آزمون «'+ex.title+'» تصحیح شد. درصد: '+pct+'٪');
-  DB.save();
-  try{localStorage.removeItem(CONFIG.EXAM_KEY+currentUser.username+'_'+ex.id+'_'+(exam.isMakeup?'m':'n'))}catch(e){}
-  showReport(res.id);
-  renderView();
+  if(exam.timer){clearInterval(exam.timer);exam.timer=null;}
+  const {data:result,error}=await supabaseClient.rpc('submit_exam_attempt',{p_attempt_id:activeAttemptId,p_answers:exam.answers,p_jalali_date:nowShamsi()});
+  if(error){exam.active=true;exam.timer=setInterval(()=>{exam.secLeft=Math.max(0,exam.secLeft-1);const el=$('exam-timer');if(el)el.textContent=pad2(Math.floor(exam.secLeft/60))+':'+pad2(exam.secLeft%60);if(Date.now()-exam.lastSaved>8000)saveExamProgress();if(exam.secLeft===0)finishExam();},1000);toast('ثبت پاسخ‌ها ناموفق بود: '+error.message,'error');return;}
+  const r=Array.isArray(result)?result[0]:result;
+  if(!r){toast('نتیجه آزمون دریافت نشد.','error');return;}
+  const normalized={id:r.id,username:currentUser.username,examId:r.exam_key,examTitle:r.exam_title,correct:Number(r.correct_count),wrong:Number(r.wrong_count),empty:Number(r.empty_count),pct:Number(r.pct),percentile:null,rank:null,date:r.jalali_date||nowShamsi(),answers:r.answers||{},isMakeup:!!r.is_makeup,isEstimated:false};
+  DB.data.examResults.unshift(normalized);
+  const att=DB.data.examAttempts.find(a=>String(a.id)===String(activeAttemptId));if(att)att.status='submitted';
+  exam.attemptId=null;
+  logAudit(currentUser.username,'اتمام آزمون '+normalized.examTitle+' ('+normalized.pct+'%)');
+  showReport(normalized.id);renderView();
 }
 function showReport(id){
-  const r=DB.data.examResults.find(x=>x.id===id);
+  const r=DB.data.examResults.find(x=>String(x.id)===String(id));
   if(!r)return;
-  const ex=DB.data.exams.find(x=>x.id===r.examId);
+  const ex=DB.data.exams.find(x=>String(x.id)===String(r.examId));
   const total=r.correct+r.wrong+r.empty;
   const cp=total?Math.round(r.correct/total*100):0;
   const wp=total?Math.round(r.wrong/total*100):0;
@@ -1618,15 +1718,16 @@ function showReport(id){
     ${ex?`<div style="border-top:1px solid var(--border);padding-top:12px;display:flex;flex-direction:column;gap:10px">
       ${ex.questions.map((q,i)=>{
         const ua=r.answers[q.id];
-        const isC=ua===q.correct;
-        const isW=ua!==undefined&&!isC;
+        const hasKey=Number.isInteger(q.correct);
+        const isC=hasKey&&ua===q.correct;
+        const isW=hasKey&&ua!==undefined&&!isC;
         const isEmpty=ua===undefined;
-        return `<div style="background:var(--surface-2);padding:12px;border-radius:10px;font-size:12.5px;border-right:3px solid ${isC?'var(--primary)':isW?'var(--danger)':'var(--muted)'}">
+        return `<div style="background:var(--surface-2);padding:12px;border-radius:10px;font-size:12.5px;border-right:3px solid ${hasKey?(isC?'var(--primary)':isW?'var(--danger)':'var(--muted)'):'var(--border-2)'}">
           <div style="font-weight:800;margin-bottom:6px">${toFa(i+1)}. ${esc(q.text)}</div>
           <div style="display:flex;flex-direction:column;gap:4px;font-size:12px">
-            <div><strong>پاسخ شما:</strong> ${isEmpty?'<span style="color:var(--muted)">بدون پاسخ</span>':`<span style="color:${isC?'var(--primary)':'var(--danger)'}">${esc(q.options[ua])}</span>`}</div>
-            ${isW?`<div><strong>پاسخ صحیح:</strong> <span style="color:var(--primary)">${esc(q.options[q.correct])}</span></div>`:''}
-            ${q.explanation?`<div style="color:var(--muted);margin-top:4px">${esc(q.explanation)}</div>`:''}
+            <div><strong>پاسخ شما:</strong> ${isEmpty?'<span style="color:var(--muted)">بدون پاسخ</span>':`<span>${esc(q.options[ua]??'پاسخ ثبت‌شده')}</span>`}</div>
+            ${hasKey&&isW?`<div><strong>پاسخ صحیح:</strong> <span style="color:var(--primary)">${esc(q.options[q.correct])}</span></div>`:''}
+            ${hasKey&&q.explanation?`<div style="color:var(--muted);margin-top:4px">${esc(q.explanation)}</div>`:''}
           </div>
         </div>`;
       }).join('')}
@@ -1637,11 +1738,17 @@ function showReport(id){
    LEAGUES
    ================================================================ */
 function computeLeague(){
-  if(!currentUser)return{current:DB.data.leagues[0],next:DB.data.leagues[1]};
+  const bands=DB.data.leagues.length?DB.data.leagues:[
+    {id:1,name:'لیگ برنز',minPercentile:0,maxPercentile:39},
+    {id:2,name:'لیگ نقره',minPercentile:40,maxPercentile:59},
+    {id:3,name:'لیگ طلا',minPercentile:60,maxPercentile:79},
+    {id:4,name:'لیگ الماس',minPercentile:80,maxPercentile:100}
+  ];
+  if(!currentUser)return{current:bands[0],next:bands[1]};
   const myResults=DB.data.examResults.filter(r=>r.username===currentUser.username);
   const avgPct=myResults.length?myResults.reduce((s,r)=>s+r.pct,0)/myResults.length:0;
-  const current=DB.data.leagues.find(l=>avgPct>=l.minPercentile&&avgPct<=l.maxPercentile)||DB.data.leagues[0];
-  const next=DB.data.leagues.find(l=>l.minPercentile>current.maxPercentile);
+  const current=bands.find(l=>avgPct>=l.minPercentile&&avgPct<=l.maxPercentile)||bands[0];
+  const next=bands.find(l=>l.minPercentile>current.maxPercentile);
   return{current,next,avgPct};
 }
 
@@ -1707,66 +1814,39 @@ function calcTotals(){
   return{subtotal:sub,discount:disc,total:Math.max(0,sub-disc)};
 }
 function openPayment(){
-  if(!cart.length){toast('سبد خالی است','warn');return}
+  if(!cart.length){toast('سبد خالی است','warn');return;}
   closeCart();
-  payState.otp=null;payState.secLeft=120;
   const t=calcTotals();
-  openModal('پرداخت (شبیه‌ساز)',
-    `<div style="background:var(--primary-soft);padding:14px;border-radius:10px;display:flex;justify-content:space-between">
-      <span>مبلغ قابل پرداخت:</span><strong style="color:var(--primary)">${fmtPrice(t.total)}</strong>
-    </div>
-    <div id="otp-display" class="otp-box hidden"></div>
-    <form onsubmit="completePayment(event)" style="display:flex;flex-direction:column;gap:10px">
-      <div class="form-group"><label>شماره کارت</label><input class="input mono" required placeholder="6037-9919-0000-0000"/></div>
-      <div class="form-2">
-        <div class="form-group"><label>رمز پویا</label><input id="pay-otp-in" class="input mono" required maxlength="6"/></div>
-        <div class="form-group"><label>مهلت: <span id="pay-timer">120</span> ث</label><button type="button" class="btn btn-outline btn-block" onclick="sendOtp()">دریافت رمز</button></div>
-      </div>
-      <button type="submit" class="btn btn-primary btn-block btn-lg">تایید پرداخت</button>
-    </form>`,'',false);
-  if(payState.timer)clearInterval(payState.timer);
-  payState.timer=setInterval(()=>{
-    payState.secLeft=Math.max(0,payState.secLeft-1);
-    const el=$('pay-timer');if(el)el.textContent=toFa(payState.secLeft);
-    if(payState.secLeft===0){clearInterval(payState.timer);payState.timer=null;payState.otp=null}
-  },1000);
+  openModal('ثبت درخواست خرید',
+    `<div style="background:var(--primary-soft);padding:14px;border-radius:10px;display:flex;justify-content:space-between"><span>مبلغ سفارش:</span><strong style="color:var(--primary)">${fmtPrice(t.total)}</strong></div>
+    <div class="otp-box">درگاه پرداخت واقعی هنوز به سامانه متصل نشده است. درخواست شما ثبت می‌شود و پس از تأیید مدیر، دسترسی پکیج فعال خواهد شد.</div>
+    <form onsubmit="completePayment(event)" style="display:flex;flex-direction:column;gap:10px"><button type="submit" class="btn btn-primary btn-block btn-lg">ثبت درخواست خرید</button></form>`,'',false);
 }
-function sendOtp(){
-  payState.otp=String(Math.floor(100000+Math.random()*900000));
-  const b=$('otp-display');b.classList.remove('hidden');
-  b.innerHTML='رمز پویای تست: <strong class="mono" style="font-size:18px">'+payState.otp+'</strong>';
-  toast('رمز ارسال شد');
-}
-function completePayment(e){
+async function completePayment(e){
   e.preventDefault();
-  if(payState.secLeft<=0){toast('مهلت تمام شده','error');return}
-  const entered=$('pay-otp-in').value.trim();
-  if(!payState.otp||entered!==payState.otp){toast('رمز نادرست','error');return}
-  if(payState.timer){clearInterval(payState.timer);payState.timer=null}
   const t=calcTotals();
   const orderId='CH-'+Math.floor(100000+Math.random()*900000);
-  const date=nowShamsi();
-  cart.forEach(ci=>{
-    if(hasAccess(ci.type,ci.id)){toast('قبلاً فعال بود','warn');return}
-    if(ci.couponApplied){const it=getItem(ci.type,ci.id);if(it)it.couponUsedCount=(it.couponUsedCount||0)+1}
-    if(!DB.data.enrollments.some(en=>en.username===currentUser.username&&en.type===ci.type&&en.itemId===ci.id)){
-      DB.data.enrollments.push({username:currentUser.username,type:ci.type,itemId:ci.id,title:ci.title,date});
-    }
-  });
-  DB.data.orders.unshift({id:orderId,username:currentUser.username,userName:currentUser.name,items:cart.map(x=>({...x})),subtotal:t.subtotal,discount:t.discount,total:t.total,date});
-  logAudit(currentUser.username,'پرداخت موفق '+orderId);
-  notify('پرداخت موفق','فاکتور '+orderId+' به مبلغ '+fmtPrice(t.total));
-  cart=[];DB.save();updateHeaderAuth();closeModal('generic-modal');
-  openModal('فاکتور رسمی',
-    `<div style="text-align:center;display:flex;flex-direction:column;gap:10px">
-      <div style="font-size:40px">✅</div>
-      <h3 style="color:var(--primary)">پرداخت موفق</h3>
-      <p>شماره پیگیری: <strong class="mono">${orderId}</strong></p>
-      <p><strong>مبلغ پرداخت‌شده: ${fmtPrice(t.total)}</strong></p>
-      <button class="btn btn-primary" onclick="closeModal('generic-modal');openPanel()">مشاهده در پنل</button>
-    </div>`,'',false);
+  const order={id:orderId,username:currentUser.username,userName:currentUser.name,items:cart.map(x=>({...x})),subtotal:t.subtotal,discount:t.discount,total:t.total,date:nowShamsi(),status:'pending'};
+  DB.data.orders.unshift(order);
+  const saved=await DB.save(false);
+  if(!saved){DB.data.orders=DB.data.orders.filter(x=>String(x.id)!==String(orderId));return;}
+  cart=[];updateHeaderAuth();closeModal('generic-modal');
+  openModal('درخواست ثبت شد',`<div style="text-align:center;display:flex;flex-direction:column;gap:10px"><div style="font-size:40px">📨</div><h3 style="color:var(--primary)">در انتظار تأیید مدیر</h3><p>شماره درخواست: <strong class="mono">${orderId}</strong></p><p><strong>مبلغ: ${fmtPrice(t.total)}</strong></p><p>پس از تأیید سفارش توسط مدیر، دسترسی دوره‌ها و آزمون‌های پکیج فعال می‌شود.</p><button class="btn btn-primary" onclick="closeModal('generic-modal');openPanel()">مشاهده پنل</button></div>`,'',false);
 }
-
+function approveOrder(orderId){
+  const o=DB.data.orders.find(x=>String(x.id)===String(orderId));
+  if(!o||o.status==='approved')return;
+  if(!confirm('پس از تأیید، دسترسی همه دوره‌ها و آزمون‌های پکیج برای دانش‌آموز فعال شود؟'))return;
+  (o.items||[]).forEach(item=>{
+    const exists=DB.data.enrollments.some(en=>en.username===o.username&&en.type===item.type&&Number(en.itemId)===Number(item.id));
+    if(!exists)DB.data.enrollments.push({id:uid(),username:o.username,type:item.type,itemId:item.id,title:item.title,date:nowShamsi(),orderId:o.id});
+  });
+  o.status='approved';o.approvedAt=nowShamsi();
+  const u=DB.data.users.find(x=>x.username===o.username);
+  if(u){const old=currentUser;currentUser={...u};notify('دسترسی فعال شد','سفارش '+o.id+' تأیید شد.');currentUser=old;}
+  logAudit(currentUser.username,'تأیید سفارش '+o.id);
+  DB.save();renderView();toast('سفارش تأیید و دسترسی فعال شد.');
+}
 /* ================================================================
    WALLET
    ================================================================ */
@@ -1780,10 +1860,7 @@ function chargeWallet(){
 }
 function doChargeWallet(e){
   e.preventDefault();
-  const amount=Number($('w-amount').value);
-  if(!amount||amount<1000){toast('مبلغ نامعتبر','error');return}
-  DB.data.walletTransactions.unshift({id:uid(),username:currentUser.username,amount,desc:'افزایش موجودی',date:nowShamsi()});
-  DB.save();closeModal('generic-modal');toast('موجودی افزایش یافت');renderView();
+  toast('افزایش موجودی تا زمان اتصال درگاه پرداخت غیرفعال است.','warn');
 }
 
 /* ================================================================
@@ -1812,13 +1889,11 @@ function markAllRead(){
    ================================================================ */
 async function changePassword(e){
   e.preventDefault();
-  const cur=$('cur-pass').value,np=$('new-pass').value;
-  const u=DB.data.users.find(x=>x.username===currentUser.username);
-  if(!u)return;
-  const h=await sha256(cur);
-  if(u.passHash!==h){toast('رمز فعلی نادرست','error');return}
-  u.passHash=await sha256(np);currentUser=u;
-  logAudit(u.username,'تغییر رمز');DB.save();toast('رمز تغییر کرد');e.target.reset();
+  const np=$('new-pass').value;
+  if(np.length<6){toast('رمز جدید باید حداقل ۶ نویسه باشد.','error');return;}
+  const {error}=await supabaseClient.auth.updateUser({password:np});
+  if(error){toast('تغییر رمز انجام نشد: '+error.message,'error');return;}
+  logAudit(currentUser.username,'تغییر رمز');DB.save();toast('رمز عبور تغییر کرد.');e.target.reset();
 }
 
 /* ================================================================
@@ -1831,6 +1906,8 @@ function viewAdminPanel(){
     <div class="sub-tabs">
       <button class="sub-tab ${adminTab==='dashboard'?'active':''}" onclick="adminTab='dashboard';renderView()">داشبورد</button>
       <button class="sub-tab ${adminTab==='packages'?'active':''}" onclick="adminTab='packages';renderView()">پکیج‌ها</button>
+      <button class="sub-tab ${adminTab==='orders'?'active':''}" onclick="adminTab='orders';renderView()">سفارش‌ها</button>
+      <button class="sub-tab ${adminTab==='courseCategories'?'active':''}" onclick="adminTab='courseCategories';renderView()">دسته‌بندی دوره‌ها</button>
       <button class="sub-tab ${adminTab==='courses'?'active':''}" onclick="adminTab='courses';renderView()">دوره‌ها</button>
       <button class="sub-tab ${adminTab==='books'?'active':''}" onclick="adminTab='books';renderView()">کتاب‌ها</button>
       <button class="sub-tab ${adminTab==='exams'?'active':''}" onclick="adminTab='exams';renderView()">آزمون‌ها</button>
@@ -1872,12 +1949,28 @@ function viewAdminPanel(){
           <button class="btn btn-danger btn-sm" onclick="deleteItem('packages',${p.id})">حذف</button></td></tr>`).join('')}
       </tbody></table></div></div>`;
   }
+  if(adminTab==='courseCategories'){
+    return tabs+`<div class="panel">
+      <div class="panel-head"><h3>مدیریت دسته‌بندی دوره‌ها</h3><button class="btn btn-primary btn-sm" onclick="openCourseCategoryModal()">+ دسته‌بندی جدید</button></div>
+      ${DB.data.courseCategories.length?`<div class="table-wrap"><table><thead><tr><th>نام دسته‌بندی</th><th>توضیحات</th><th>تعداد دوره</th><th>عملیات</th></tr></thead><tbody>
+      ${DB.data.courseCategories.map(c=>`<tr><td><strong>${esc(c.name)}</strong></td><td>${esc(c.description||'—')}</td><td>${toFa(DB.data.courses.filter(x=>String(x.categoryId)===String(c.id)).length)}</td><td><button class="btn btn-dark btn-sm" onclick="openCourseCategoryModal(${c.id})">ویرایش</button> <button class="btn btn-danger btn-sm" onclick="deleteItem('courseCategories',${c.id})">حذف</button></td></tr>`).join('')}
+      </tbody></table></div>`:'<div class="empty-state"><p>هنوز دسته‌بندی ایجاد نشده است.</p></div>'}
+    </div>`;
+  }
+  if(adminTab==='orders'){
+    return tabs+`<div class="panel"><div class="panel-head"><h3>درخواست‌های خرید</h3><span class="badge badge-info">تأیید دستی مدیر</span></div>
+      ${DB.data.orders.length?`<div class="table-wrap"><table><thead><tr><th>شماره</th><th>دانش‌آموز</th><th>اقلام</th><th>مبلغ</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>
+      ${DB.data.orders.map(o=>`<tr><td class="mono">${esc(o.id)}</td><td>${esc(o.userName||o.username)}</td><td>${(o.items||[]).map(i=>esc(i.title)).join('، ')}</td><td>${fmtPrice(o.total)}</td><td>${o.status==='approved'?'<span class="badge badge-green">تأیید شد</span>':'<span class="badge badge-amber">در انتظار تأیید</span>'}</td><td>${o.status==='approved'?'—':`<button class="btn btn-primary btn-sm" onclick="approveOrder('${esc(o.id)}')">تأیید و اعطای دسترسی</button>`}</td></tr>`).join('')}
+      </tbody></table></div>`:'<div class="empty-state"><p>درخواستی ثبت نشده است.</p></div>'}
+    </div>`;
+  }
   if(adminTab==='courses'){
     return tabs+`<div class="panel">
       <div class="panel-head"><h3>دوره‌ها</h3><button class="btn btn-primary btn-sm" onclick="openCourseModal()">+ جدید</button></div>
       <div class="table-wrap"><table><thead><tr><th>عنوان</th><th>استاد</th><th>قیمت</th><th>عملیات</th></tr></thead><tbody>
         ${DB.data.courses.map(c=>`<tr><td><strong>${esc(c.title)}</strong></td><td>${esc(getTeacher(c.teacherId).name)}</td><td>${fmtPrice(c.price)}</td>
-          <td style="display:flex;gap:6px"><button class="btn btn-dark btn-sm" onclick="openCourseModal(${c.id})">ویرایش</button>
+          <td style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-dark btn-sm" onclick="openCourseModal(${c.id})">ویرایش</button>
+          <button class="btn btn-outline btn-sm" onclick="openCourseContentModal(${c.id})">فصل‌ها و جلسات</button>
           <button class="btn btn-danger btn-sm" onclick="deleteItem('courses',${c.id})">حذف</button></td></tr>`).join('')}
       </tbody></table></div></div>`;
   }
@@ -1904,17 +1997,17 @@ function viewAdminPanel(){
   if(adminTab==='schedule'){
     return tabs+`<div class="panel">
       <div class="panel-head"><h3>برنامه آزمون‌ها</h3><button class="btn btn-primary btn-sm" onclick="openScheduleModal()">+ جدید</button></div>
-      <div class="table-wrap"><table><thead><tr><th>عنوان</th><th>تاریخ</th><th>عملیات</th></tr></thead><tbody>
-        ${DB.data.examSchedules.map(s=>`<tr><td><strong>${esc(s.title)}</strong></td><td>${displayDate(s.date)}</td>
-          <td><button class="btn btn-danger btn-sm" onclick="deleteItem('examSchedules',${s.id})">حذف</button></td></tr>`).join('')}
+      <div class="table-wrap"><table><thead><tr><th>عنوان</th><th>تاریخ</th><th>آزمون مرتبط</th><th>عملیات</th></tr></thead><tbody>
+        ${DB.data.examSchedules.map(s=>`<tr><td><strong>${esc(s.title)}</strong></td><td>${displayDate(s.date)}</td><td>${esc(DB.data.exams.find(e=>Number(e.id)===Number(s.examId))?.title||'—')}</td>
+          <td style="display:flex;gap:6px"><button class="btn btn-dark btn-sm" onclick="openScheduleModal(${s.id})">ویرایش</button><button class="btn btn-danger btn-sm" onclick="deleteItem('examSchedules',${s.id})">حذف</button></td></tr>`).join('')}
       </tbody></table></div></div>`;
   }
   if(adminTab==='classes'){
     return tabs+`<div class="panel">
       <div class="panel-head"><h3>کلاس‌های آنلاین</h3><button class="btn btn-primary btn-sm" onclick="openClassModal()">+ کلاس جدید</button></div>
-      <div class="table-wrap"><table><thead><tr><th>عنوان</th><th>مدرس</th><th>تاریخ</th><th>ساعت</th><th>ظرفیت</th><th>عملیات</th></tr></thead><tbody>
+      <div class="table-wrap"><table><thead><tr><th>عنوان</th><th>مدرس</th><th>تاریخ</th><th>ساعت</th><th>آزمون متصل</th><th>ظرفیت</th><th>عملیات</th></tr></thead><tbody>
         ${DB.data.onlineClasses.map(c=>`<tr><td><strong>${esc(c.title)}</strong></td><td>${esc(getTeacher(c.teacherId).name)}</td>
-          <td>${displayDate(c.date)}</td><td class="mono">${toFa(c.time)}</td><td>${toFa(c.capacity)}</td>
+          <td>${displayDate(c.date)}</td><td class="mono">${toFa(c.time)}</td><td>${esc(DB.data.exams.find(e=>Number(e.id)===Number(c.examId))?.title||'—')}</td><td>${toFa(c.capacity)}</td>
           <td style="display:flex;gap:6px"><button class="btn btn-dark btn-sm" onclick="openClassModal(${c.id})">ویرایش</button>
           <button class="btn btn-danger btn-sm" onclick="deleteItem('onlineClasses',${c.id})">حذف</button></td></tr>`).join('')}
       </tbody></table></div></div>`;
@@ -1950,10 +2043,10 @@ function viewAdminPanel(){
   if(adminTab==='users'){
     return tabs+`<div class="panel">
       <h3 style="margin-bottom:10px">کاربران</h3>
-      <div class="table-wrap"><table><thead><tr><th>نام</th><th>نام کاربری</th><th>نقش</th><th>عملیات</th></tr></thead><tbody>
+      <div class="table-wrap"><table><thead><tr><th>نام</th><th>نام کاربری</th><th>ایمیل</th><th>نقش</th><th>عملیات</th></tr></thead><tbody>
         ${DB.data.users.map(u=>`<tr>
           <td>${esc(u.name)}</td>
-          <td class="mono">${esc(u.username)}</td>
+          <td class="mono">${esc(u.username)}</td><td class="mono">${esc(u.email||'—')}</td>
           <td><span class="badge ${u.role==='admin'?'badge-navy':'badge-green'}">${esc(u.role==='admin'?'مدیر':'دانش‌آموز')}</span></td>
           <td style="display:flex;gap:6px">
             <button class="btn btn-dark btn-sm" onclick="openUserEditModal('${esc(u.username)}')">ویرایش</button>
@@ -2031,15 +2124,38 @@ function openPackageModal(id){
         <div class="form-group"><label>کد تخفیف</label><input id="fp-ccode" class="input mono" value="${esc(p?(p.couponCode||''):'')}"/></div>
         <div class="form-group"><label>درصد تخفیف</label><input id="fp-cpct" type="number" class="input" value="${p?(p.couponPercent||0):0}"/></div>
       </div>
+      <div class="otp-box">این پکیج، پس از تأیید خرید، دسترسی تمام دوره‌ها و تمام آزمون‌های سامانه را فعال می‌کند.</div>
       <button type="submit" class="btn btn-primary">ذخیره</button>
     </form>`,'',true);
 }
 function savePackage(e,id){
   e.preventDefault();
   const obj={title:$('fp-title').value.trim(),price:Number($('fp-price').value),couponCode:$('fp-ccode').value.trim().toUpperCase(),couponPercent:Number($('fp-cpct').value)||0,image:$('fp-img-data').value};
-  if(id){const it=DB.data.packages.find(x=>x.id===id);if(it)Object.assign(it,obj)}
-  else DB.data.packages.unshift({id:uid(),couponUsedCount:0,includesGrades:['کنکور'],multiYear:false,features:[],desc:'',grade:'کنکور',major:'تجربی',category:'الماس',...obj});
+  if(id){const it=DB.data.packages.find(x=>x.id===id);if(it)Object.assign(it,{...obj,includesAllCourses:true,includesAllExams:true})}
+  else DB.data.packages.unshift({id:uid(),couponUsedCount:0,includesAllCourses:true,includesAllExams:true,multiYear:false,features:[],desc:'',grade:'همه',major:'همه',category:'اشتراک جامع',...obj});
   DB.save();closeModal('generic-modal');renderView();toast('ذخیره شد');
+}
+
+/* ================================================================
+   ADMIN CRUD — COURSE CATEGORIES
+   ================================================================ */
+function openCourseCategoryModal(id){
+  const c=id?DB.data.courseCategories.find(x=>Number(x.id)===Number(id)):null;
+  openModal(c?'ویرایش دسته‌بندی':'دسته‌بندی جدید',
+    `<form onsubmit="saveCourseCategory(event,${c?c.id:0})" style="display:flex;flex-direction:column;gap:12px">
+      <div class="form-group"><label>نام دسته‌بندی</label><input id="fcc-name" class="input" required maxlength="80" value="${esc(c?c.name:'')}" placeholder="مثلاً زیست‌شناسی"/></div>
+      <div class="form-group"><label>توضیحات</label><textarea id="fcc-desc" class="input" rows="2">${esc(c?c.description||'':'')}</textarea></div>
+      <button type="submit" class="btn btn-primary">ذخیره دسته‌بندی</button>
+    </form>`,'',false);
+}
+function saveCourseCategory(e,id){
+  e.preventDefault();
+  const name=$('fcc-name').value.trim();
+  if(DB.data.courseCategories.some(x=>x.name.trim().toLowerCase()===name.toLowerCase()&&Number(x.id)!==Number(id))){toast('این دسته‌بندی قبلاً ثبت شده است','error');return;}
+  const obj={name,description:$('fcc-desc').value.trim()};
+  if(id){const it=DB.data.courseCategories.find(x=>Number(x.id)===Number(id));if(it)Object.assign(it,obj);}
+  else DB.data.courseCategories.unshift({id:uid(),...obj});
+  DB.save();closeModal('generic-modal');renderView();toast('دسته‌بندی ذخیره شد');
 }
 
 /* ================================================================
@@ -2060,6 +2176,7 @@ function openCourseModal(id){
         <div class="form-group"><label>عنوان</label><input id="fc-title" class="input" required value="${esc(c?c.title:'')}"/></div>
         <div class="form-group"><label>استاد</label><select id="fc-tid" class="input">${DB.data.teachers.map(t=>`<option value="${t.id}" ${c&&c.teacherId===t.id?'selected':''}>${esc(t.name)}</option>`).join('')}</select></div>
       </div>
+      <div class="form-group"><label>دسته‌بندی</label><select id="fc-category" class="input"><option value="">بدون دسته‌بندی</option>${DB.data.courseCategories.map(cat=>`<option value="${cat.id}" ${c&&String(c.categoryId)===String(cat.id)?'selected':''}>${esc(cat.name)}</option>`).join('')}</select></div>
       <div class="form-3">
         <div class="form-group"><label>پایه</label><select id="fc-grade" class="input">${GRADES.map(g=>`<option ${c&&c.grade===g?'selected':''}>${g}</option>`).join('')}</select></div>
         <div class="form-group"><label>رشته</label><select id="fc-major" class="input">${MAJORS.map(m=>`<option ${c&&c.major===m?'selected':''}>${m}</option>`).join('')}</select></div>
@@ -2074,10 +2191,64 @@ function openCourseModal(id){
 }
 function saveCourse(e,id){
   e.preventDefault();
-  const obj={title:$('fc-title').value.trim(),teacherId:Number($('fc-tid').value),grade:$('fc-grade').value,major:$('fc-major').value,price:Number($('fc-price').value),couponCode:$('fc-ccode').value.trim().toUpperCase(),couponPercent:Number($('fc-cpct').value)||0,image:$('fc-img-data').value};
+  const obj={title:$('fc-title').value.trim(),teacherId:Number($('fc-tid').value),categoryId:$('fc-category').value||null,grade:$('fc-grade').value,major:$('fc-major').value,price:Number($('fc-price').value),couponCode:$('fc-ccode').value.trim().toUpperCase(),couponPercent:Number($('fc-cpct').value)||0,image:$('fc-img-data').value};
   if(id){const it=DB.data.courses.find(x=>x.id===id);if(it)Object.assign(it,obj)}
-  else DB.data.courses.unshift({id:uid(),chapters:[],couponUsedCount:0,couponMaxUses:30,startDate:nowShamsi(),category:'کلاس آنلاین',...obj});
+  else DB.data.courses.unshift({id:uid(),chapters:[],couponUsedCount:0,couponMaxUses:30,...obj});
   DB.save();closeModal('generic-modal');renderView();toast('ذخیره شد');
+}
+
+/* ================================================================
+   ADMIN CRUD — COURSE CHAPTERS & SESSIONS
+   ================================================================ */
+function openCourseContentModal(courseId){
+  const course=DB.data.courses.find(x=>Number(x.id)===Number(courseId));
+  if(!course)return;
+  courseContentCourseId=course.id;
+  courseContentDraft=JSON.parse(JSON.stringify(course.chapters||[]));
+  renderCourseContentEditor();
+}
+function renderCourseContentEditor(){
+  const course=DB.data.courses.find(x=>Number(x.id)===Number(courseContentCourseId));
+  if(!course)return;
+  const body=`<div style="display:flex;flex-direction:column;gap:12px">
+    <div class="otp-box">محتوای جلسات فقط برای دانش‌آموزان دارای دسترسی به این دوره یا پکیج جامع بارگذاری می‌شود.</div>
+    ${courseContentDraft.map((ch,ci)=>`<div class="panel" style="margin:0;padding:12px">
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px">
+        <input class="input" value="${esc(ch.title||'')}" placeholder="عنوان فصل" oninput="courseContentDraft[${ci}].title=this.value"/>
+        <button class="btn btn-danger btn-sm" onclick="removeCourseChapter(${ci})">حذف فصل</button>
+      </div>
+      ${(ch.sessions||[]).map((ss,si)=>`<div style="border:1px solid var(--border);border-radius:10px;padding:10px;margin:8px 0;display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;justify-content:space-between;align-items:center"><strong style="font-size:12px">جلسه ${toFa(si+1)}</strong><button class="btn btn-danger btn-sm" onclick="removeCourseSession(${ci},${si})">حذف جلسه</button></div>
+        <input class="input" value="${esc(ss.title||'')}" placeholder="عنوان جلسه" oninput="courseContentDraft[${ci}].sessions[${si}].title=this.value"/>
+        <div class="form-2">
+          <input class="input" value="${esc(ss.duration||'')}" placeholder="مدت، مثلاً ۴۵ دقیقه" oninput="courseContentDraft[${ci}].sessions[${si}].duration=this.value"/>
+          <input class="input" value="${esc(ss.publishDate||'')}" placeholder="تاریخ انتشار شمسی" oninput="courseContentDraft[${ci}].sessions[${si}].publishDate=this.value"/>
+        </div>
+        <input class="input mono" dir="ltr" value="${esc(ss.videoUrl||'')}" placeholder="لینک ویدئو (اختیاری)" oninput="courseContentDraft[${ci}].sessions[${si}].videoUrl=this.value"/>
+        <input class="input mono" dir="ltr" value="${esc(ss.pdfUrl||'')}" placeholder="لینک فایل PDF (اختیاری)" oninput="courseContentDraft[${ci}].sessions[${si}].pdfUrl=this.value"/>
+      </div>`).join('')}
+      <button class="btn btn-outline btn-sm" onclick="addCourseSession(${ci})">+ افزودن جلسه به این فصل</button>
+    </div>`).join('')}
+    <button class="btn btn-outline" onclick="addCourseChapter()">+ افزودن فصل</button>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" onclick="closeModal('generic-modal')">انصراف</button><button class="btn btn-primary" onclick="saveCourseContent()">ذخیره محتوای دوره</button></div>
+  </div>`;
+  openModal('فصل‌ها و جلسات: '+course.title,body,'',true);
+}
+function addCourseChapter(){courseContentDraft.push({id:uid(),title:'فصل جدید',sessions:[]});renderCourseContentEditor();}
+function removeCourseChapter(index){if(!confirm('این فصل و جلسات آن حذف شود؟'))return;courseContentDraft.splice(index,1);renderCourseContentEditor();}
+function addCourseSession(chapterIndex){courseContentDraft[chapterIndex].sessions.push({id:uid(),title:'جلسه جدید',duration:'',type:'ویدیو',videoUrl:'',pdfUrl:'',publishDate:nowShamsi()});renderCourseContentEditor();}
+function removeCourseSession(chapterIndex,sessionIndex){courseContentDraft[chapterIndex].sessions.splice(sessionIndex,1);renderCourseContentEditor();}
+async function saveCourseContent(){
+  const course=DB.data.courses.find(x=>Number(x.id)===Number(courseContentCourseId));
+  if(!course)return;
+  for(const chapter of courseContentDraft){
+    if(!String(chapter.title||'').trim()){toast('عنوان همه فصل‌ها را وارد کنید.','error');return;}
+    for(const session of (chapter.sessions||[]))if(!String(session.title||'').trim()){toast('عنوان همه جلسات را وارد کنید.','error');return;}
+  }
+  course.chapters=courseContentDraft.map(ch=>({...ch,title:String(ch.title).trim(),sessions:(ch.sessions||[]).map(ss=>({...ss,title:String(ss.title).trim()}))}));
+  const saved=await DB.save(false);
+  if(!saved)return;
+  closeModal('generic-modal');renderView();toast('فصل‌ها و جلسات در پایگاه داده ذخیره شد.');
 }
 
 /* ================================================================
@@ -2152,7 +2323,8 @@ function openExamModal(id){
 }
 function saveExam(e,id){
   e.preventDefault();
-  const obj={title:$('fe-title').value.trim(),duration:Number($('fe-dur').value)||15,grade:$('fe-grade').value,major:$('fe-major').value,startDate:$('fe-start-date').value.trim(),startTime:$('fe-start-time').value,endDate:$('fe-end-date').value.trim(),endTime:$('fe-end-time').value};
+  const startDate=$('fe-start-date').value.trim(),startTime=$('fe-start-time').value,endDate=$('fe-end-date').value.trim(),endTime=$('fe-end-time').value;
+  const obj={title:$('fe-title').value.trim(),duration:Number($('fe-dur').value)||15,grade:$('fe-grade').value,major:$('fe-major').value,startDate,startTime,endDate,endTime,startAt:shamsiDateTimeISO(startDate,startTime),endAt:shamsiDateTimeISO(endDate,endTime)};
   if(id){const it=DB.data.exams.find(x=>x.id===id);if(it)Object.assign(it,obj)}
   else DB.data.exams.unshift({id:uid(),questions:[],negativeMarking:true,...obj});
   DB.save();closeModal('generic-modal');renderView();toast('ذخیره شد');
@@ -2163,21 +2335,21 @@ function openQuestionsModal(eid){
   openModal('سؤالات: '+ex.title,
     `<div style="max-height:50vh;overflow-y:auto">
       ${ex.questions.map((q,i)=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:12.5px">
-        <span>${toFa(i+1)}. ${esc(q.text.slice(0,60))}</span>
+        <span>${toFa(i+1)}. ${esc(q.text.slice(0,60))} <small style="color:var(--muted)">(${q.options?.length||0} گزینه)</small></span>
         <button class="btn btn-danger btn-sm" onclick="removeQuestion(${eid},${q.id})">حذف</button>
       </div>`).join('')}
     </div>
     <form onsubmit="addQuestion(event,${eid})" style="display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:1px solid var(--border)">
       <input id="fq-text" class="input" required placeholder="متن سؤال"/>
       <div class="form-2">
-        <input id="fq-0" class="input" required placeholder="گزینه ۱"/>
-        <input id="fq-1" class="input" required placeholder="گزینه ۲"/>
-        <input id="fq-2" class="input" required placeholder="گزینه ۳"/>
-        <input id="fq-3" class="input" required placeholder="گزینه ۴"/>
+        <input id="fq-0" class="input" required placeholder="گزینه A"/>
+        <input id="fq-1" class="input" required placeholder="گزینه B"/>
+        <input id="fq-2" class="input" required placeholder="گزینه C"/>
+        <input id="fq-3" class="input" required placeholder="گزینه D"/>
       </div>
-      <select id="fq-cor" class="input">
-        <option value="0">گزینه صحیح ۱</option><option value="1">گزینه صحیح ۲</option>
-        <option value="2">گزینه صحیح ۳</option><option value="3">گزینه صحیح ۴</option>
+      <label for="fq-cor" style="font-size:12px;font-weight:700">پاسخ صحیح</label><select id="fq-cor" class="input">
+        <option value="0">A</option><option value="1">B</option>
+        <option value="2">C</option><option value="3">D</option>
       </select>
       <input id="fq-exp" class="input" placeholder="پاسخ تشریحی"/>
       <button type="submit" class="btn btn-primary btn-sm">+ افزودن</button>
@@ -2185,6 +2357,7 @@ function openQuestionsModal(eid){
 }
 function addQuestion(e,eid){
   e.preventDefault();
+  if(![$('fq-0').value,$('fq-1').value,$('fq-2').value,$('fq-3').value].every(x=>x.trim())){toast('هر چهار گزینه A تا D باید تکمیل شود.','error');return;}
   const ex=DB.data.exams.find(x=>x.id===eid);
   if(!ex)return;
   ex.questions.push({id:uid(),text:$('fq-text').value.trim(),options:[$('fq-0').value.trim(),$('fq-1').value.trim(),$('fq-2').value.trim(),$('fq-3').value.trim()],correct:Number($('fq-cor').value),explanation:$('fq-exp').value.trim(),topic:'',difficulty:'متوسط'});
@@ -2200,19 +2373,28 @@ function removeQuestion(eid,qid){
 /* ================================================================
    ADMIN CRUD — SCHEDULE
    ================================================================ */
-function openScheduleModal(){
-  openModal('برنامه جدید',
-    `<form onsubmit="saveSchedule(event)" style="display:flex;flex-direction:column;gap:10px">
-      <input id="fsc-title" class="input" required placeholder="عنوان"/>
-      <div class="form-group"><label>تاریخ</label><div class="date-input"><input id="fsc-date" class="input" readonly value="${nowShamsi()}"/><span class="cal-icon">📅</span></div></div>
-      <button type="submit" class="btn btn-primary">ذخیره</button>
+function openScheduleModal(id){
+  if(!DB.data.exams.length){toast('ابتدا یک آزمون با سؤال تعریف کنید.','warn');adminTab='exams';renderView();return;}
+  const s=id?DB.data.examSchedules.find(x=>Number(x.id)===Number(id)):null;
+  openModal(s?'ویرایش برنامه آزمون':'برنامه آزمون جدید',
+    `<form onsubmit="saveSchedule(event,${s?s.id:0})" style="display:flex;flex-direction:column;gap:10px">
+      <input id="fsc-title" class="input" required placeholder="عنوان برنامه آزمون" value="${esc(s?s.title:'')}"/>
+      <div class="form-group"><label>آزمون مرتبط (اجباری)</label><select id="fsc-exam" class="input" required><option value="">انتخاب آزمون</option>${DB.data.exams.map(ex=>`<option value="${ex.id}" ${s&&String(s.examId)===String(ex.id)?'selected':''}>${esc(ex.title)}</option>`).join('')}</select></div>
+      <div class="form-group"><label>تاریخ</label><div class="date-input"><input id="fsc-date" class="input" readonly value="${esc(s?s.date:nowShamsi())}"/><span class="cal-icon">📅</span></div></div>
+      <div class="form-group"><label>توضیحات / مباحث</label><textarea id="fsc-desc" class="input" rows="2" placeholder="مباحث آزمون">${esc(s?s.description||'':'')}</textarea></div>
+      <button type="submit" class="btn btn-primary">ذخیره برنامه</button>
     </form>`,'',false);
   $('fsc-date').addEventListener('click',()=>openDatePicker($('fsc-date').value,v=>{$('fsc-date').value=v}));
 }
-function saveSchedule(e){
+function saveSchedule(e,id){
   e.preventDefault();
-  DB.data.examSchedules.unshift({id:uid(),title:$('fsc-title').value.trim(),date:$('fsc-date').value.trim(),grade:'کنکور',major:'تجربی',examId:null,description:'',topics:''});
-  DB.save();closeModal('generic-modal');renderView();toast('ذخیره شد');
+  const examId=Number($('fsc-exam').value);
+  if(!examId||!DB.data.exams.some(x=>Number(x.id)===examId)){toast('باید یک آزمون معتبر انتخاب شود.','error');return;}
+  const ex=DB.data.exams.find(x=>Number(x.id)===examId);
+  const obj={title:$('fsc-title').value.trim(),date:$('fsc-date').value.trim(),grade:ex.grade,major:ex.major,examId,description:$('fsc-desc').value.trim(),topics:$('fsc-desc').value.trim()};
+  if(id){const old=DB.data.examSchedules.find(x=>Number(x.id)===Number(id));if(old)Object.assign(old,obj);}
+  else DB.data.examSchedules.unshift({id:uid(),...obj});
+  DB.save();closeModal('generic-modal');renderView();toast('برنامه آزمون همراه با آزمون مربوط ذخیره شد.');
 }
 
 /* ================================================================
@@ -2240,6 +2422,7 @@ function openClassModal(id){
         <div class="form-group"><label>مدت (دقیقه)</label><input id="fcl-dur" type="number" class="input" value="${c?c.duration:90}"/></div>
         <div class="form-group"><label>پلتفرم</label><select id="fcl-platform" class="input"><option>LiveKit</option><option>BigBlueButton</option><option>Google Meet</option></select></div>
       </div>
+      <div class="form-group"><label>آزمون کلاسی (اختیاری)</label><select id="fcl-exam" class="input"><option value="">بدون آزمون</option>${DB.data.exams.map(ex=>`<option value="${ex.id}" ${c&&String(c.examId)===String(ex.id)?'selected':''}>${esc(ex.title)}</option>`).join('')}</select></div>
       <div class="form-group"><label>لینک جلسه</label><input id="fcl-url" class="input mono" value="${esc(c?(c.meetingUrl||''):'')}" placeholder="https://..."/></div>
       <div class="form-group"><label>توضیحات</label><textarea id="fcl-desc" class="input" rows="2">${esc(c?c.description:'')}</textarea></div>
       <button type="submit" class="btn btn-primary">ذخیره</button>
@@ -2248,7 +2431,7 @@ function openClassModal(id){
 }
 function saveClass(e,id){
   e.preventDefault();
-  const obj={title:$('fcl-title').value.trim(),teacherId:Number($('fcl-tid').value),grade:$('fcl-grade').value,major:$('fcl-major').value,capacity:Number($('fcl-cap').value)||100,date:$('fcl-date').value.trim(),time:$('fcl-time').value,duration:Number($('fcl-dur').value)||90,platform:$('fcl-platform').value,meetingUrl:$('fcl-url').value.trim(),description:$('fcl-desc').value.trim()};
+  const obj={title:$('fcl-title').value.trim(),teacherId:Number($('fcl-tid').value),grade:$('fcl-grade').value,major:$('fcl-major').value,capacity:Number($('fcl-cap').value)||100,date:$('fcl-date').value.trim(),time:$('fcl-time').value,duration:Number($('fcl-dur').value)||90,platform:$('fcl-platform').value,meetingUrl:$('fcl-url').value.trim(),description:$('fcl-desc').value.trim(),examId:$('fcl-exam').value?Number($('fcl-exam').value):null};
   if(id){const it=DB.data.onlineClasses.find(x=>x.id===id);if(it)Object.assign(it,obj)}
   else DB.data.onlineClasses.unshift({id:uid(),...obj});
   DB.save();closeModal('generic-modal');renderView();toast('ذخیره شد');
@@ -2333,11 +2516,11 @@ function saveUserEdit(e,username){
   DB.save();closeModal('generic-modal');renderView();toast('ذخیره شد');
 }
 function deleteUser(username){
-  if(username==='admin'){toast('مدیر کل قابل حذف نیست','error');return}
-  if(!confirm('حذف کاربر '+username+'؟'))return;
-  DB.data.users=DB.data.users.filter(x=>x.username!==username);
-  logAudit(currentUser.username,'حذف کاربر '+username);
-  DB.save();renderView();toast('کاربر حذف شد');
+  if(username===currentUser.username){toast('حساب مدیر واردشده قابل غیرفعال‌سازی نیست.','error');return;}
+  const u=DB.data.users.find(x=>x.username===username);if(!u)return;
+  if(!confirm('حساب '+username+' غیرفعال شود؟'))return;
+  u.isActive=false;logAudit(currentUser.username,'غیرفعال‌سازی حساب '+username);
+  DB.save();renderView();toast('حساب غیرفعال شد.');
 }
 
 /* ================================================================
@@ -2392,9 +2575,15 @@ function exportBackup(){
    INIT
    ================================================================ */
 document.addEventListener('DOMContentLoaded',async()=>{
-  DB.load();
-  await ensureDefaultUsers();
-  restoreSession();
+  try{
+    initSupabase();
+    await restoreSession();
+    await DB.load();
+  }catch(err){
+    console.error(err);
+    $('view-container').innerHTML=`<div class="panel"><h3>اتصال پایگاه داده برقرار نشد</h3><p style="margin-top:8px;color:var(--text-2)">${esc(err.message||'خطای نامشخص')}</p><p style="margin-top:8px;font-size:12px;color:var(--muted)">ابتدا فایل database.sql را در SQL Editor پروژه اجرا کنید، سپس نشانی پروژه و کلید عمومی را در ابتدای index.html وارد کنید. اطلاعات سامانه در پایگاه داده ابری ذخیره خواهد شد.</p></div>`;
+    return;
+  }
   applySettings();
   applyTheme();
   const rg=$('reg-grade'),rm=$('reg-major');
